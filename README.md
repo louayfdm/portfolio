@@ -51,7 +51,7 @@ Pages : accueil (`/en/`, `/fr/`) et 4 études de cas (`/en/work/...`, `/fr/work/
 2. **Add New… > Project** → choisir le dépôt `portfolio` → **Import**.
 3. Vercel détecte Astro tout seul. Cliquer **Deploy**.
 4. Après une minute, le site est en ligne sur une adresse du type `portfolio-xxxx.vercel.app`.
-5. Ouvrir `astro.config.mjs` et remplacer `site: 'https://louay-portfolio.vercel.app'` par ta vraie adresse, puis envoyer la modification (étape 5).
+5. Ouvrir `astro.config.mjs` et remplacer `site: 'https://louaybenhassine.vercel.app'` par ta vraie adresse, puis envoyer la modification (étape 5).
 
 ## 5. Publier une modification
 

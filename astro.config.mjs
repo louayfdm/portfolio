@@ -3,7 +3,7 @@ import sitemap from '@astrojs/sitemap';
 
 // Change `site` to your real domain once it is connected in Vercel.
 export default defineConfig({
-  site: 'https://louay-portfolio.vercel.app',
+  site: 'https://louaybenhassine.vercel.app',
   trailingSlash: 'always',
   i18n: {
     defaultLocale: 'en',
