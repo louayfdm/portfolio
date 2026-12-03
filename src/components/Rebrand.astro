@@ -1,0 +1,74 @@
+---
+// "One template, every brand" (round 12, written from scratch). One scroll story in three steps:
+// 1. the template alone, with what it is built for;
+// 2. a copy slides out for each client, still blank apart from the client's app icon: what stays the same;
+// 3. the copies repaint into each client's brand: what changes.
+// The page scroll drives it; the three bars jump to a step. Without room to pin it, everything shows at once.
+import Icon from './Icon.astro';
+import type { Lang } from '../data/types';
+interface Pt { icon?: string; title: string; text: string }
+interface Props {
+  lang: Lang;
+  imgs: string[]; labels: string[]; logos: string[];
+  changes: string[]; stays: string[]; changesTitle: string; staysTitle: string;
+  points?: Pt[];
+}
+const { lang, imgs, labels, logos, changes, stays, changesTitle, staysTitle, points = [] } = Astro.props;
+const fr = lang === 'fr';
+const scr = (x: string) => `/img/${x}-scr.webp`;
+const logo = (x: string) => `/img/logos/${x === 'omniflow-cx-suite-white' ? 'omniflow-mark' : x}.svg`;
+const builtFor = fr ? 'Conçu pour' : 'Built for';
+const stepNames = [builtFor, staysTitle, changesTitle];
+// Phones left to right: first client, the template in the middle, second client.
+const phones = [
+  { k: 1, role: 'side', dir: 1 },
+  { k: 0, role: 'main', dir: 0 },
+  { k: 2, role: 'side', dir: -1 },
+];
+---
+<div class="rb" data-rb>
+  <figure class="rb__card" aria-label={fr ? 'Un template, repris puis habillé pour chaque client' : 'One template, copied then dressed for each client'}>
+    <div class="rb__text">
+      <div class="rb__rail" role="group" aria-label={fr ? 'Étapes' : 'Steps'}>
+        {stepNames.map((n, i) => <button type="button" class="rb__bar" data-go={i} aria-label={n} aria-pressed={i === 0 ? 'true' : 'false'}><i></i></button>)}
+      </div>
+      <div class="rb__steps">
+        <div class="rb__step is-on" data-k="0">
+          <h3 class="rb__h">{builtFor}</h3>
+          <ul class="rb__pts">
+            {points.map((pt) => (
+              <li>
+                {pt.icon && <span class="rb__ico"><Icon name={pt.icon} /></span>}
+                <div><strong>{pt.title}</strong><span>{pt.text}</span></div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="rb__step" data-k="1">
+          <h3 class="rb__h"><Icon name="lock" />{staysTitle}</h3>
+          <ul class="rb__list rb__list--stay">{stays.map((x) => <li>{x}</li>)}</ul>
+        </div>
+        <div class="rb__step" data-k="2">
+          <h3 class="rb__h"><Icon name="paintbrush" />{changesTitle}</h3>
+          <ul class="rb__list rb__list--paint">{changes.map((x) => <li>{x}</li>)}</ul>
+        </div>
+      </div>
+    </div>
+    <div class="rb__stage">
+      {phones.map((ph) => (
+        <div class:list={['rb__ph', `rb__ph--${ph.role}`]} style={`--dir:${ph.dir}`}>
+          <div class="phone rb__phone">
+            <div class="phone__screen">
+              {ph.k === 0
+                ? <img class="rb__base" src={scr(imgs[0])} width="720" height="1621" alt={labels[0]} loading="lazy" />
+                : <span class="rb__boot" aria-hidden="true"><img src={logo(logos[ph.k])} width="96" height="96" alt="" /></span>}
+              {ph.k > 0 && <img class="rb__paint" src={scr(imgs[ph.k])} width="720" height="1621" alt={labels[ph.k]} loading="lazy" />}
+              {ph.k > 0 && <span class="rb__scan" aria-hidden="true"></span>}
+            </div>
+          </div>
+          <p class="rb__cap"><img src={logo(logos[ph.k])} width="28" height="28" alt="" /><span>{labels[ph.k]}</span></p>
+        </div>
+      ))}
+    </div>
+  </figure>
+</div>

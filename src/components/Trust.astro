@@ -1,0 +1,35 @@
+---
+// Where a question goes (round 16): a dot map of the Gulf with the UAE lit and the servers marked,
+// beside the path of an answer, step by step, and the branch it doesn't take.
+import Icon from './Icon.astro';
+import gulf from '../data/gulf-dots.json';
+interface Step { icon: string; title: string; text: string }
+interface Props { place: string; steps: Step[]; off: { title: string; text: string } }
+const { place, steps, off } = Astro.props;
+const { w, h, dots, pin } = gulf as { w: number; h: number; dots: number[][]; pin: number[] };
+const r = 2.2;
+const path = (on: number) => dots.filter((d) => d[2] === on).map(([x, y]) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`).join('');
+---
+<figure class="trust" data-trust>
+  <div class="trust__map">
+    <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={place}>
+      <path class="trust__land" d={path(0)} />
+      <path class="trust__uae" d={path(1)} />
+      <circle class="trust__ring" cx={pin[0]} cy={pin[1]} r="10" />
+      <circle class="trust__pin" cx={pin[0]} cy={pin[1]} r="6" />
+    </svg>
+    <span class="trust__tag" style={`left:${(pin[0] / w) * 100}%;top:${(pin[1] / h) * 100}%`}><Icon name="server" />{place}</span>
+  </div>
+  <ol class="trust__path">
+    {steps.map((s, i) => (
+      <li class="trust__step" style={`--i:${i}`}>
+        <span class="trust__ico"><Icon name={s.icon} /></span>
+        <div><strong>{s.title}</strong><span>{s.text}</span></div>
+      </li>
+    ))}
+    <li class="trust__off" style={`--i:${steps.length}`}>
+      <span class="trust__ico"><Icon name="x" /></span>
+      <div><strong>{off.title}</strong><span>{off.text}</span></div>
+    </li>
+  </ol>
+</figure>

@@ -1,0 +1,34 @@
+---
+// One phone and a short list (versions of an app, or brands on one template).
+// Written from scratch for round 11: the list is placed by numbers the script computes from the
+// screen width, never by measuring text while it animates, so resizing can't leave it half-way.
+interface Item { label: string; img: string; sub?: string; logo?: string }
+interface Props { items: Item[]; variant?: 'text' | 'logo'; label: string }
+const { items, variant = 'text', label } = Astro.props;
+const scr = (x: string) => `/img/${x}-scr.webp`;
+---
+<div class="dial" data-dial data-variant={variant} style={`--n:${items.length}`}>
+  <figure class="dial__card">
+    <div class="dial__media">
+      <div class="phone dial__phone">
+        <div class="phone__screen">
+          {items.map((it, i) => <img class:list={['dial__img', i === 0 && 'is-on']} src={scr(it.img)} width="720" height="1621" alt={it.label} loading="lazy" />)}
+        </div>
+      </div>
+    </div>
+    <div class="dial__list" role="group" aria-label={label}>
+      <span class="dial__arrow" aria-hidden="true"></span>
+      <ol class="dial__ol">
+        {items.map((it, i) => (
+          <li class:list={['dial__row', i === 0 && 'is-on']}>
+            <button type="button" class="dial__btn" aria-pressed={i === 0 ? 'true' : 'false'}>
+              {it.logo && <img class="dial__logo" src={`/img/logos/${it.logo}.svg`} alt="" />}
+              <span class="dial__t" data-t={it.label}>{it.label}</span>
+            </button>
+            {it.sub && <p class="dial__sub">{it.sub}</p>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </figure>
+</div>

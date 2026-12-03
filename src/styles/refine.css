@@ -1,0 +1,82 @@
+/* Refinements (v9 test, round 3). What stays from the canvas round: wide display type, masked titles,
+   the contents list that leans toward the pointer, the soft bottom edge. Plus the case-study fixes from Louay's review:
+   phones fitted with no box behind them, icon tiles in the project colour, a new Result section. */
+
+/* ---------- Display type: Archivo at its real width ---------- */
+.sec-title, .cs-title, .sec__h, .intro__big, .dec h3, .learn__text { font-stretch: 118%; }
+.sec-title { font-weight: 700; letter-spacing: -0.04em; }
+.cs-title { font-size: clamp(44px, 7vw, 116px); font-weight: 800; font-stretch: 125%; letter-spacing: -0.05em; line-height: .94; max-width: 16ch; }
+.sec__h { font-weight: 700; letter-spacing: -0.045em; }
+.intro__big { font-weight: 600; letter-spacing: -0.04em; }
+.dec h3 { font-weight: 650; letter-spacing: -0.035em; }
+
+/* ---------- Titles enter through a mask (MaskedHeading) ---------- */
+.mask { clip-path: inset(0 0 100% 0); transform: translateY(22%); transition: clip-path .9s var(--ease), transform .9s var(--ease); }
+.mask.in { clip-path: inset(-25% -4% -25% -4%); transform: none; }
+
+/* ---------- Contents list (LineSidebar): links lean toward the pointer, the current one carries the project colour ---------- */
+@media (min-width: 1180px) {
+  .toc[data-layers] a { position: relative; transform: translateX(calc(var(--e, 0) * 6px)); transition: color .2s var(--ease), background-color .2s var(--ease), transform .25s var(--ease); }
+  .toc[data-layers] a::after { content: ''; position: absolute; left: -10px; top: 50%; width: 3px; height: 16px; border-radius: 3px; background: var(--accent);
+    transform: translateY(-50%) scaleY(0); transition: transform .3s var(--ease); }
+  .toc[data-layers] a[aria-current='true']::after { transform: translateY(-50%) scaleY(1); }
+}
+
+/* ---------- Soft bottom edge (GradualBlur), computer only ---------- */
+.edge { display: none; }
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+  .edge { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 56px; z-index: 20; pointer-events: none; }
+  .edge i { position: absolute; inset: 0; }
+  .edge i:nth-child(1) { backdrop-filter: blur(.5px); -webkit-backdrop-filter: blur(.5px); mask-image: linear-gradient(to bottom, transparent 0%, #000 25%, #000 50%, transparent 75%); }
+  .edge i:nth-child(2) { backdrop-filter: blur(1.5px); -webkit-backdrop-filter: blur(1.5px); mask-image: linear-gradient(to bottom, transparent 25%, #000 50%, #000 75%, transparent 100%); }
+  .edge i:nth-child(3) { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); mask-image: linear-gradient(to bottom, transparent 50%, #000 75%, #000 100%); }
+  .edge i:nth-child(4) { background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .55)); }
+  html.menu-open .edge { display: none; }
+}
+
+/* ---------- Case study: pointer light in the project colour ---------- */
+.fact, .dec, .cs-facts > div, .sys__panel, .tool, .why > li, .flow3 > li { --spot: var(--accent); }
+
+/* Phones in decision cards: no box behind them, the whole phone visible, sized to the card. */
+.dec--phones .show__stage { container-type: normal; aspect-ratio: auto; overflow: visible; background: none; border-radius: 0;
+  display: flex; justify-content: center; align-items: flex-start; gap: clamp(12px, 1.6vw, 20px); padding: 8px 0; }
+.dec.dec--phones .show__stage .ph { position: relative; left: auto; top: auto; transform: none; flex: 0 1 auto; min-width: 0;
+  --pw: clamp(190px, min(30vh, 18vw), 280px); }
+.dec.dec--phones .show--p2 .show__stage .ph { --pw: clamp(140px, min(26vh, 14vw), 230px); }
+.dec.dec--phones .show--p3 .show__stage .ph { --pw: clamp(96px, min(22vh, 9vw), 170px); }
+.dec.dec--phones .show--p4 .show__stage .ph, .dec.dec--phones .show--p5 .show__stage .ph { --pw: clamp(72px, 7vw, 130px); }
+.dec.dec--phones .show__stage .ph:hover { transform: translateY(-6px); }
+@media (max-width: 699px) {
+  .dec.dec--phones .show__stage .ph { --pw: min(52vw, 230px); }
+  .dec.dec--phones .show--p2 .show__stage .ph { --pw: min(40vw, 180px); }
+  .dec.dec--phones .show--p3 .show__stage .ph { --pw: min(27vw, 130px); }
+}
+
+.sec--result { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.learn { margin: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.learn::before { content: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mask { clip-path: none; transform: none; }
+}
+
+/* ---------- Home header (round 4): animated dot field + StrokeText name ---------- */
+.wrap.hero { position: relative; isolation: isolate; }
+.dots { position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); pointer-events: none;
+  background-image: radial-gradient(circle at center, rgba(242, 242, 238, .1) 1px, transparent 1.6px); background-size: 24px 24px; background-position: center;
+  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 40%, transparent 100%); mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 40%, transparent 100%); }
+.dots.is-live { background: none; }
+.dots canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.hero__name { position: relative; }
+.js .hero__name .l { animation: none; }
+/* Round 12: the name is drawn on a canvas (Tech Text). The HTML letters stay for layout, reading and search,
+   but are see-through while the canvas draws them. If the drawing never starts, they show after 4 s. */
+.js .hero__name .hero__line { color: transparent; }
+.js .hero__name:not(.is-tech):not(.is-plain) .hero__line { animation: nameShow .4s 4s forwards; }
+.js .hero__name.is-plain .hero__line { color: var(--ink); transition: color .4s var(--ease); }
+@keyframes nameShow { to { color: var(--ink); } }
+.hero__name.is-tech { user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+.hero__tech { position: absolute; pointer-events: none; display: block; }
+.js .hero__lead .w { animation-delay: calc(1.9s + var(--i) * 60ms); }
+.js .hero__cue { animation-delay: 2.6s; }

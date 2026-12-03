@@ -1,0 +1,53 @@
+/* Motion layer (v9 test), driven by src/scripts/fx.ts. Ink and black only; colour comes from each project (--glow, --accent). */
+
+/* 3. The name: once measured, the script drives weight and transform directly. */
+.hero__name.is-prox .l { transition: none; transform-origin: 50% 100%; text-align: center; }
+
+/* 4. Spotlight + edge */
+.has-spot { position: relative; isolation: isolate; }
+.card__link { --spot: var(--glow); }
+.res__items li { --spot: var(--accent); }
+.spot { position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s var(--ease-out, ease); }
+.spot::before, .spot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+/* Round 7: no coloured light behind the text any more (it lowered contrast on filled cards).
+   The surface steps up one neutral tone, and the light runs along the edge: a gradient stroke that follows the pointer. */
+.spot::before { background: rgba(255, 255, 255, .035); }
+.spot::after { padding: 1.5px; background:
+    radial-gradient(240px circle at var(--sx, 50%) var(--sy, 50%), color-mix(in srgb, var(--spot) 85%, transparent), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, .07), rgba(255, 255, 255, .07));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.is-lit > .spot { opacity: 1; }
+.card__link.has-spot:hover { background: #121212; }
+/* Max it's field is light: keep its light warm and lower. */
+[data-p='maxit'] .card__link { --spot: color-mix(in srgb, var(--glow) 80%, #000); }
+
+/* 5. Magnet */
+.is-mag { transition: translate .3s var(--ease); }
+
+/* 6. Word reveal */
+.is-words .rw { opacity: .3; transition: opacity .45s var(--ease); }
+.is-words .rw.on { opacity: 1; }
+
+/* 7. Tiles settle in */
+.rise { opacity: 0; transform: translateY(8px); transition: opacity .6s var(--ease) var(--d, 0ms), transform .6s var(--ease) var(--d, 0ms); }
+.rise.up { opacity: 1; transform: none; }
+
+/* 8. Figures */
+.cnt { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .is-words .rw { opacity: 1; transform: none; }
+}
+
+/* Reading order (round 8): one short rise per text, in reading order. */
+.js .tx { opacity: 0; transform: translateY(12px); transition: opacity .45s var(--ease-out, ease), transform .45s var(--ease-out, ease); }
+.js .tx.tx-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .js .tx { opacity: 1; transform: none; transition: none; } }
+/* Panels that hold their own boxes (design system, decisions, products) keep their surface on hover:
+   lifting it would bring it to the tone of the boxes inside and wash them out. Only the edge light runs. */
+:is(.sys__panel, .dec, .tool) > .spot::before { display: none; }
+/* About and contact blocks (round 9) take the same edge light, in near-white: the home page has no project colour. */
+.bento > .tile, .talk__form, .reach { --spot: #F2F2EE; }
+.talk__form > .spot::before { display: none; }
+/* R10: About tiles and Reach blocks keep their fill on hover, only the stroke lights up */
+:is(.bento > .tile, .reach) > .spot::before { display: none; }

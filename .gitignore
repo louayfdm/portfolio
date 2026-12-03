@@ -3,3 +3,8 @@ dist/
 .astro/
 .vercel/
 .DS_Store
+
+# Confidential case studies: screens and text stay on this computer. Only the encrypted page
+# (src/vault/*.json, made by scripts/seal.mjs) goes into the repository.
+public/img/inscribe/
+src/data/private/

@@ -1,0 +1,15 @@
+---
+// The questions a user brings, in their words, each with the product's answer (round 15).
+import Icon from './Icon.astro';
+interface Props { items: { q: string; a: string; icon: string }[] }
+const { items } = Astro.props;
+---
+<ul class="asks">
+  {items.map((it) => (
+    <li class="asks__item">
+      <span class="asks__ico"><Icon name={it.icon} /></span>
+      <p class="asks__q">{it.q}</p>
+      <p class="asks__a">{it.a}</p>
+    </li>
+  ))}
+</ul>

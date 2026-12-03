@@ -1,0 +1,44 @@
+---
+// How the work is filed (round 20): the design change shown where the lawyer sees it, the sidebar.
+// Left, a typical AI chat: every question in one list. Right, Inscribe: a place per client, with its
+// conversations inside. Built in code, light like the product. Plays once on view.
+import Icon from './Icon.astro';
+interface Space { name: string; icon: string; chats?: string[] }
+interface Props {
+  before: { label: string; caption: string; chats: string[] };
+  after: { label: string; caption: string; spaces: Space[]; notes: { icon: string; text: string }[] };
+  ui: { newChat: string; recent: string; spaces: string };
+}
+const { before, after, ui } = Astro.props;
+---
+<div class="sbx" data-sbx>
+  <figure class="sbx__side sbx__side--before">
+    <figcaption><b>{before.label}</b>{before.caption}</figcaption>
+    <div class="sbx__win" aria-hidden="true">
+      <span class="sbx__new"><Icon name="plus" />{ui.newChat}</span>
+      <p class="sbx__cap">{ui.recent}</p>
+      <ul class="sbx__list">
+        {before.chats.map((c, i) => <li style={`--i:${i}`}><Icon name="message-square" /><span>{c}</span></li>)}
+      </ul>
+    </div>
+  </figure>
+  <span class="sbx__arrow" aria-hidden="true"><Icon name="arrow-right" /></span>
+  <figure class="sbx__side sbx__side--after">
+    <figcaption><b>{after.label}</b>{after.caption}</figcaption>
+    <div class="sbx__win" aria-hidden="true">
+      <span class="sbx__new"><Icon name="plus" />{ui.newChat}</span>
+      <p class="sbx__cap">{ui.spaces}</p>
+      <ul class="sbx__list">
+        {after.spaces.map((sp, i) => (
+          <li class:list={['sbx__space', sp.chats && 'is-open']} style={`--i:${i}`}>
+            <span class="sbx__row"><Icon name={sp.icon} /><span>{sp.name}</span>{sp.chats && <Icon name="chevron-down" />}</span>
+            {sp.chats && <ul class="sbx__inner">{sp.chats.map((c, j) => <li style={`--j:${j}`}><Icon name="message-square" /><span>{c}</span></li>)}</ul>}
+          </li>
+        ))}
+      </ul>
+    </div>
+    <ul class="sbx__notes">
+      {after.notes.map((n, i) => <li style={`--i:${i}`}><Icon name={n.icon} />{n.text}</li>)}
+    </ul>
+  </figure>
+</div>

@@ -1,0 +1,22 @@
+---
+// The montage for a project: real screens in device frames on the client's colour, with its logo.
+import fs from 'node:fs';
+import path from 'node:path';
+import Device from './Device.astro';
+import meta from '../../img-meta.json';
+import type { Project } from '../data/types';
+interface Props { p: Project; eager?: boolean; size?: 'card' | 'hero'; lang?: 'en' | 'fr' }
+const { p, eager = false, size = 'card', lang = 'en' } = Astro.props;
+const phones = p.cover.filter((s) => s.kind === 'phone');
+const web = p.cover.find((s) => s.kind !== 'phone');
+const short = { 'zain-bahrain': 'zain', 'max-it-orange': 'maxit', 'maroc-telecom': 'mt', 'omniflow-cx-suite': 'omni' }[p.slug];
+const file = `${size === 'hero' ? 'hero' : 'cover'}-${short}-${lang}`;
+const cov = (meta as Record<string, number[]>)[`3d/${file}`];
+const logoFile = ['svg', 'png', 'webp'].map((e) => `img/logos/${p.slug}.${e}`).find((f) => fs.existsSync(path.join(process.cwd(), 'public', f)));
+---
+<div class:list={['stage', cov && 'stage--3d', `stage--${size}`, web ? 'stage--web' : 'stage--apps']} style={`--field:${p.color};--on:${p.ink}`}>
+  {logoFile && !cov && <img class="stage__logo" src={`/${logoFile}`} alt={p.client} loading={eager ? 'eager' : 'lazy'} />}
+  {cov ? <img class="stage__cover" src={`/img/3d/${file}.webp`} width={cov[0]} height={cov[1]} alt={`${p.client}: ${p.cover.map((c) => c.alt).join(', ')}`} loading={eager ? 'eager' : 'lazy'} decoding="async" /> : web
+    ? [<Device img={web.img} kind="browser" alt={web.alt} eager={eager} class="stage__web" />, phones[0] && <Device img={phones[0].img} alt={phones[0].alt} eager={eager} class="stage__p stage__p--front" />]
+    : phones.slice(0, 3).map((s, i) => <Device img={s.img} alt={s.alt} eager={eager} class={`stage__p stage__p--${['left', 'front', 'right'][i === 0 ? 1 : i === 1 ? 0 : 2]}`} />)}
+</div>

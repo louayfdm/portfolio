@@ -1,0 +1,151 @@
+---
+import { BRAND } from '../data/icons';
+// Design systems rebuilt in code with their real values: tokens, components and how they change.
+import Icon from './Icon.astro';
+import type { Lang, System } from '../data/types';
+import Inspect from './Inspect.astro';
+import Pipe from './Pipe.astro';
+import { zainModes } from '../data/site';
+import { zainSpec, maxitSpec, mtSpec } from '../data/inspect';
+
+interface Props { kind: System; lang: Lang }
+const { kind, lang } = Astro.props;
+const fr = lang === 'fr';
+
+const zainRoles: [string, string, string, string][] = [
+  ['Primary', '#33666B', '#60578D', '#090A0A'],
+  ['Primary container', '#B8ECF1', '#E6DEFF', '#E4E2E1'],
+  ['Secondary', '#566061', '#605C6B', '#5F5E5E'],
+  ['Tertiary', '#00696F', '#2156CA', '#4C4C4C'],
+  ['Surface container', '#EDEEEE', '#F1ECF2', '#F1EDEC'],
+  ['On surface', '#191C1C', '#1C1B1F', '#1C1B1B'],
+];
+const maxitVars: [string, string, string][] = [['surface', '#FFFFFF', '#262626'], ['surface-variant', '#EEEEEE', '#303030'], ['on-surface', '#1C1B1F', '#FFFFFF'], ['on-surface-variant', '#444748', '#F5F5F5'], ['secondary', '#000000', '#FFFFFF'], ['tertiary', '#085EBD', '#527EDB']];
+const mtMap: [string, string, string, string][] = fr
+  ? [['En-tête et texte promo', '#015BC3', '#E00800', 'Primary Red'], ['Boutons', '#F96511', '#191329', 'Primary Black'], ['Titres', '#28313A', '#191329', 'Primary Black'], ['Icônes', '#015BC3', '#191329', 'Primary Black'], ['Texte secondaire', '#7A8999', '#534E5F', 'Secondary Black'], ['Bordures', '#D0D6DB', '#E8E7EA', 'Stroke']]
+  : [['Header and promo text', '#015BC3', '#E00800', 'Primary Red'], ['Buttons', '#F96511', '#191329', 'Primary Black'], ['Titles', '#28313A', '#191329', 'Primary Black'], ['Icons', '#015BC3', '#191329', 'Primary Black'], ['Secondary text', '#7A8999', '#534E5F', 'Secondary Black'], ['Borders', '#D0D6DB', '#E8E7EA', 'Stroke']];
+---
+{kind === 'zain' && (
+  <div class="sys">
+    <div class="sys__panel sys__wide">
+      <h3 class="sys__h"><Icon name="component" />{fr ? 'Un composant, 3 modes' : 'One component, 3 modes'}</h3>
+      <p class="sys__note">{fr ? 'La carte principale de l’app. Changez de mode : la structure reste, les couleurs changent.' : 'The app’s main card. Switch the mode: the structure stays, the colours change.'}</p>
+      <Inspect spec={zainSpec} lang={lang} />
+    </div>
+    <div class="sys__panel sys__wide">
+      <h3 class="sys__h"><Icon name="swatch-book" />{fr ? 'Les mêmes rôles, d’autres valeurs' : 'The same roles, other values'}</h3>
+      <div class="roles">
+        <div class="roles__row roles__row--head"><span></span>{zainModes.map((m) => <span>{m.name}</span>)}</div>
+        {zainRoles.map(([r, a, b, c]) => (
+          <div class="roles__row"><span class="roles__name">{r}</span>{[a, b, c].map((v) => <span class="roles__v"><i style={`background:${v}`}></i><code>{v}</code></span>)}</div>
+        ))}
+      </div>
+    </div>
+  </div>
+)}
+
+{kind === 'maxit' && (
+  <div class="sys">
+    <div class="sys__panel sys__wide">
+      <h3 class="sys__h"><Icon name="atom" />{fr ? 'Atomic Design sur Material 3' : 'Atomic Design on Material 3'}</h3>
+      <p class="sys__note">{fr ? 'Une carte de facture, en clair et en sombre. Affichez ses atomes, ses molécules et l’organisme. Contenu d’exemple.' : 'A bill card, in light and dark. Show its atoms, molecules and organism. Sample content.'}</p>
+      <Inspect spec={maxitSpec} lang={lang} modeNames={fr ? ['Clair', 'Sombre'] : undefined} levels />
+    </div>
+    <div class="sys__panel sys__wide">
+      <h3 class="sys__h"><Icon name="sun-moon" />{fr ? 'Clair et sombre, un seul jeu de variables' : 'Light and dark, one set of variables'}</h3>
+      <div class="ld2">
+        <div class="ld2__stage">
+          {[['light', fr ? 'Clair' : 'Light', 'welcome-light'], ['dark', fr ? 'Sombre' : 'Dark', 'welcome-dark']].map(([id, n, img]) => (
+            <figure class:list={['ld2__ph', `ld2__ph--${id}`]}>
+              <div class="phone"><div class="phone__screen"><img src={`/img/maxit/${img}-scr.webp`} width="720" height="1621" alt={`Max it, ${n}`} loading="lazy" /></div></div>
+              <figcaption>{n}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <table class="ld2__vars">
+          <thead><tr><th>{fr ? 'Variable' : 'Variable'}</th><th>{fr ? 'Clair' : 'Light'}</th><th>{fr ? 'Sombre' : 'Dark'}</th></tr></thead>
+          <tbody>{maxitVars.map((v) => <tr><td><code>{v[0]}</code></td>{[1, 2].map((c) => <td><span class="ld2__v"><i style={`background:${v[c]}`}></i>{v[c]}</span></td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    </div>
+    <div class="sys__panel sys__wide">
+      <h3 class="sys__h"><Icon name="library" />{fr ? 'La bibliothèque aujourd’hui, enrichie par l’équipe' : 'The library today, grown by the team'}</h3>
+      <div class="lib">
+        <p class="lib__big"><strong>1,398</strong><span>{fr ? 'composants' : 'components'}</span></p>
+        <ul class="lib__parts">
+          <li><strong>954</strong>{fr ? 'atomes' : 'atoms'}</li>
+          <li><strong>83</strong>{fr ? 'molécules' : 'molecules'}</li>
+          <li><strong>215</strong>{fr ? 'organismes' : 'organisms'}</li>
+          <li><strong>139</strong>{fr ? 'illustrations' : 'illustrations'}</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+)}
+
+{kind === 'omni' && (
+  <div class="sys">
+    <div class="sys__panel sys__wide">
+      <h3 class="sys__h"><Icon name="tag" />{fr ? 'Anatomie d’un token' : 'Anatomy of a token'}</h3>
+      <div class="anat2">
+        <p class="anat2__token"><code><span class="t1">color</span>-<span class="t2">surface</span>-<span class="t3">brand</span></code></p>
+        <div class="anat2__parts">
+          <div class="t1" tabindex="0"><b>color</b><span>{fr ? 'Catégorie' : 'Category'}</span><small>{fr ? 'Le type de valeur' : 'The kind of value'}</small></div>
+          <div class="t2" tabindex="0"><b>surface</b><span>{fr ? 'Propriété' : 'Property'}</span><small>{fr ? 'Là où elle s’applique' : 'Where it applies'}</small></div>
+          <div class="t3" tabindex="0"><b>brand</b><span>{fr ? 'Rôle' : 'Role'}</span><small>{fr ? 'Ce qu’elle signifie' : 'What it means'}</small></div>
+        </div>
+        <p class="anat2__more"><span>{fr ? 'Sur le même modèle' : 'Same pattern'}</span><code>color-text-inverse</code><code>sizing-corner-sm</code></p>
+      </div>
+    </div>
+    <div class="sys__panel sys__wide">
+      <h3 class="sys__h"><Icon name="circle-help" />{fr ? 'Pourquoi des tokens sémantiques' : 'Why semantic tokens'}</h3>
+      <ul class="why">
+        <li><span class="why__ico"><Icon name="layers" /></span><b>{fr ? 'Plusieurs thèmes' : 'Several themes'}</b><span>{fr ? 'B2C et B2B, clair et sombre, et une marque par client. Chaque token doit porter un rôle clair.' : 'B2C and B2B, light and dark, and one brand per client. Every token needs a clear role.'}</span></li>
+        <li><span class="why__ico"><Icon name="box" /></span><b>{fr ? 'Un système basé sur Material' : 'Built on Material'}</b><span>{fr ? 'Les rôles de Material sont déjà sémantiques, et leurs state layers ne vont pas avec des tokens par composant.' : 'Material roles are already semantic, and its state layers do not fit tokens made per component.'}</span></li>
+        <li><span class="why__ico"><Icon name="trending-up" /></span><b>{fr ? 'Grandir par le sens' : 'Scale by meaning'}</b><span>{fr ? 'Un nouveau composant réutilise les rôles existants au lieu de créer ses propres tokens.' : 'A new component reuses existing roles instead of creating its own tokens.'}</span></li>
+      </ul>
+    </div>
+
+    <div class="sys__panel sys__wide">
+      <h3 class="sys__h"><Icon name="mouse-pointer-click" />{fr ? 'Les états viennent des state layers' : 'States come from state layers'}</h3>
+      <div class="states">
+        <span class="states__b">{fr ? 'Activé' : 'Enabled'}</span>
+        <span class="states__b states__b--hover">{fr ? 'Survol' : 'Hover'}</span>
+        <span class="states__b states__b--pressed">{fr ? 'Appuyé' : 'Pressed'}</span>
+      </div>
+      <p class="sys__note"><code>color-surface-brand</code> + state layer</p>
+    </div>
+    <div class="sys__panel sys__wide">
+      <h3 class="sys__h"><Icon name="workflow" />{fr ? 'Du fichier au code' : 'From the file to the code'}</h3>
+      <Pipe
+        steps={[
+          { icon: 'figma', title: 'Figma', sub: 'Variables' },
+          { icon: 'braces', title: 'JSON', sub: 'Tokens Studio' },
+          { icon: 'cog', title: 'Style Dictionary', sub: fr ? 'Transformation' : 'Build' },
+        ]}
+        outs={[{ icon: 'code-xml', title: 'CSS' }, { brand: 'apple', title: 'iOS' }, { brand: 'android', title: 'Android' }]}
+        cap={fr ? 'Les mêmes noms partout' : 'The same names everywhere'}
+        label={fr ? 'CSS, iOS, Android : les mêmes noms partout' : 'CSS, iOS, Android: the same names everywhere'}
+      />
+    </div>
+  </div>
+)}
+
+{kind === 'mt' && (
+  <div class="sys">
+    <div class="sys__panel sys__wide">
+      <h3 class="sys__h"><Icon name="component" />{fr ? 'La carte d’offre, avant et après' : 'The offer card, before and after'}</h3>
+      <p class="sys__note">{fr ? 'Le même composant dans les 2 identités. Changez d’identité : la structure reste, les couleurs changent.' : 'The same component in both identities. Switch the identity: the structure stays, the colours change.'}</p>
+      <Inspect spec={mtSpec} lang={lang} modeNames={fr ? ['Ancienne identité', 'Nouvelle identité'] : undefined} />
+    </div>
+    <div class="sys__panel sys__wide">
+      <h3 class="sys__h"><Icon name="replace" />{fr ? 'Ce qui change : les valeurs, pas la structure' : 'What changes: values, not structure'}</h3>
+      <ul class="map">
+        <li class="map__head"><span>{fr ? 'Usage' : 'Use'}</span><span>{fr ? 'Avant' : 'Before'}</span><span></span><span>{fr ? 'Après, en variable' : 'After, as a variable'}</span></li>
+        {mtMap.map(([u, ov, nv, nn]) => (
+          <li><span class="map__use">{u}</span><span class="map__v"><i style={`background:${ov}`}></i><code>{ov}</code></span><Icon name="arrow-right" class="ico map__arr" /><span class="map__v"><i style={`background:${nv}`}></i><b>{nn}</b><code>{nv}</code></span></li>
+        ))}
+      </ul>
+    </div>
+  </div>
+)}

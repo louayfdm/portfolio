@@ -1,0 +1,55 @@
+---
+// One image system for every case study: real screens in the same phone and browser frames,
+// on the project's own stage. The layout follows how many screens the section shows.
+import meta from '../../img-meta.json';
+import type { Shot } from '../data/types';
+
+interface Props { shots: Shot[]; label?: string; half?: boolean; plain?: boolean; eager?: boolean }
+const { shots, half = false, eager = false } = Astro.props;
+const load = eager ? 'eager' : 'lazy';
+const M = meta as Record<string, number[]>;
+const phones = shots.filter((s) => s.kind === 'phone').slice(0, 5);
+const wides = shots.filter((s) => s.kind !== 'phone').slice(0, 3);
+const layout = wides.length === 0 ? `p${phones.length}` : phones.length === 0 ? `w${wides.length}` : 'wp';
+const scr = (s: Shot) => (M[`${s.img}-scr`] ? `${s.img}-scr` : s.img);
+---
+<figure class:list={['show', `show--${layout}`, half && 'show--half']}>
+  <div class="show__stage">
+    {wides.map((s, i) => {
+      const m = M[s.img] ?? [1600, 1087];
+      return (
+        s.video ? (
+        <div class="vid" style={`--i:${i}`} data-vid={`/vid/${s.video}`}>
+          <video muted loop playsinline preload="none" poster={`/vid/${s.video}-poster.webp`} aria-label={s.alt} width="1920" height="1080"></video>
+        </div>
+        ) : s.tour ? (
+        <div class="bz bz--tour" style={`--i:${i}`} data-tour={JSON.stringify(s.tour)}>
+          <span class="bz__bar" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="tour__win" style={`aspect-ratio:${m[0]} / ${m[1]}`}>
+            <div class="tour__cam">
+              <img src={`/img/${s.img}.webp`} width={m[0]} height={m[1]} alt={s.alt} loading={load} decoding="async" />
+              <span class="tour__read" aria-hidden="true"></span>
+            </div>
+            <p class="tour__cap" aria-hidden="true"><span class="tour__dot"></span><span class="tour__txt"></span></p>
+            <span class="tour__prog" aria-hidden="true"><i></i></span>
+          </div>
+        </div>
+        ) : (
+        <div class="bz" style={`--i:${i}`}>
+          <span class="bz__bar" aria-hidden="true"><i></i><i></i><i></i></span>
+          <img src={`/img/${s.img}.webp`} width={m[0]} height={m[1]} alt={s.alt} loading={load} decoding="async" />
+        </div>
+        )
+      );
+    })}
+    {phones.map((s, i) => {
+      const k = scr(s);
+      const m = M[k] ?? [720, 1621];
+      return (
+        <div class="ph" style={`--i:${i}`}>
+          <img src={`/img/${k}.webp`} width={m[0]} height={m[1]} alt={s.alt} loading={load} decoding="async" />
+        </div>
+      );
+    })}
+  </div>
+</figure>

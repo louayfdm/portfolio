@@ -1,0 +1,32 @@
+---
+// One task told from start to finish on real screens (round 15, written from scratch).
+// Pinned: the page scroll moves through the steps; the screen changes and a frame points at what the step is about.
+// A click on a step goes there. Without room to pin it, the steps are tapped one by one.
+interface Step { img: string; title: string; text: string; spot?: [number, number, number, number] }
+interface Props { steps: Step[]; w?: number; h?: number; label: string }
+const { steps, w = 1440, h = 1024, label } = Astro.props;
+const pct = (s?: [number, number, number, number]) => (s ? `--x:${(s[0] / w) * 100}%;--y:${(s[1] / h) * 100}%;--w:${(s[2] / w) * 100}%;--h:${(s[3] / h) * 100}%` : '');
+---
+<div class="wk" data-wk style={`--n:${steps.length}`}>
+  <figure class="wk__card">
+    <ol class="wk__steps" aria-label={label}>
+      {steps.map((s, i) => (
+        <li class:list={['wk__step', i === 0 && 'is-on']} data-spot={pct(s.spot)}>
+          <button type="button" class="wk__btn" aria-current={i === 0 ? 'step' : 'false'}>
+            <span class="wk__dot" aria-hidden="true"></span><strong>{s.title}</strong>
+          </button>
+          <p class="wk__txt">{s.text}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="wk__stage">
+      <div class="browser wk__browser">
+        <div class="browser__bar"><i></i><i></i><i></i></div>
+        <div class="wk__win" style={`aspect-ratio:${w} / ${h}`}>
+          {steps.map((s, i) => <img class:list={['wk__img', i === 0 && 'is-on']} src={`/img/${s.img}.webp`} width={w} height={h} alt={s.title} loading="lazy" decoding="async" />)}
+          <span class="wk__spot" aria-hidden="true" style={pct(steps[0].spot)}></span>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>

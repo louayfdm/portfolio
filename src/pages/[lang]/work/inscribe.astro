@@ -1,0 +1,234 @@
+---
+// Inscribe AI: a confidential case study (round 14). This page holds the case study encrypted
+// (AES-GCM, key from the password with PBKDF2-SHA-256). The readable page never ships: scripts/seal.mjs
+// encrypts it after the build. Visitors ask Louay for the password by email; with the right one, the page
+// decrypts in the browser and replaces this lock screen. Nothing loads before that, not even the screens.
+// No shared page scripts here on purpose: the decrypted page brings and runs its own.
+import '@fontsource-variable/archivo/wdth.css';
+import '../../../styles/global.css';
+import '../../../styles/lock.css';
+import Logo from '../../../components/Logo.astro';
+import Icon from '../../../components/Icon.astro';
+import { LANGS, t, CONTACT } from '../../../data/site';
+import type { Lang } from '../../../data/types';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const fr = lang === 'fr';
+const s = t[lang];
+// The encrypted page from the last seal, kept in the repository so a build without the private files still has it.
+const vaults = import.meta.glob('../../../vault/*.json', { eager: true, import: 'default' }) as Record<string, unknown>;
+const vault = vaults[`../../../vault/inscribe-${lang}.json`] ?? {};
+const site = Astro.site?.toString().replace(/\/$/, '') ?? '';
+const L = fr
+  ? { kind: 'Plateforme d’IA juridique', lead: 'Cette étude de cas est privée : le produit n’est pas encore en ligne. Entrez le mot de passe, ou demandez un accès.', label: 'Mot de passe', open: 'Ouvrir l’étude de cas', busy: 'Vérification…', bad: 'Ce mot de passe ne marche pas. Vérifiez-le et réessayez.', need: 'Pas de mot de passe ?', request: 'Demander un accès', show: 'Afficher le mot de passe', hide: 'Masquer le mot de passe', off: 'Votre navigateur ne peut pas ouvrir cette page. Essayez avec une version récente de Chrome, Safari, Firefox ou Edge.', nojs: 'Activez JavaScript pour ouvrir cette étude de cas.',
+      reqLead: 'Dites-moi qui vous êtes. Je vous envoie le mot de passe par e-mail.', name: 'Nom complet', email: 'E-mail professionnel', company: 'Entreprise', optional: 'facultatif', send: 'Envoyer la demande', sending: 'Envoi…', needName: 'Indiquez votre nom.', needEmail: 'Indiquez une adresse e-mail valide.', sentTitle: 'Demande envoyée', sentText: 'Je vous envoie le mot de passe à', have: 'Vous l’avez déjà ?', enter: 'Entrer le mot de passe', fail: 'La demande n’est pas partie. Écrivez-moi directement :', preview: 'L’aperçu Claude bloque l’envoi. Le formulaire envoie depuis le vrai site.', subject: 'Demande d’accès Inscribe AI' }
+  : { kind: 'Legal AI platform', lead: 'This case study is private: the product isn’t live yet. Enter the password, or request access.', label: 'Password', open: 'Open the case study', busy: 'Checking…', bad: 'That password doesn’t work. Check it and try again.', need: 'No password yet?', request: 'Request access', show: 'Show password', hide: 'Hide password', off: 'Your browser can’t open this page. Try a recent version of Chrome, Safari, Firefox or Edge.', nojs: 'Turn on JavaScript to open this case study.',
+      reqLead: 'Tell me who you are. I’ll email you the password.', name: 'Full name', email: 'Work email', company: 'Company', optional: 'optional', send: 'Send request', sending: 'Sending…', needName: 'Enter your name.', needEmail: 'Enter a valid email address.', sentTitle: 'Request sent', sentText: 'I’ll email the password to', have: 'Already have it?', enter: 'Enter the password', fail: 'The request didn’t go through. Email me directly:', preview: 'The Claude preview blocks sending. The form sends from the real site.', subject: 'Inscribe AI access request' };
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inscribe AI, Louay Ben Hassine</title>
+    <meta name="description" content={L.lead} />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href={`${site}/${lang}/work/inscribe/`} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#000000" />
+    <script is:inline>try { if (sessionStorage.getItem('inscribe-switch') && sessionStorage.getItem('inscribe-pass')) document.documentElement.classList.add('is-opening'); } catch (e) {}</script>
+  </head>
+  <body class="lock" data-p="ins">
+    <header class="lock__bar">
+      <a class="lock__home" href={`/${lang}/`} aria-label={fr ? 'Louay Ben Hassine, accueil' : 'Louay Ben Hassine, home'}><Logo label={s.nav.home} /></a>
+    </header>
+    <main class="lock__main">
+      <section class="lock__card" aria-labelledby="lock-title">
+        <a class="lock__close" href={`/${lang}/#work`} aria-label={fr ? 'Fermer' : 'Close'} title={fr ? 'Fermer' : 'Close'}><Icon name="x" /></a>
+        <div class="lock__brand">
+          <img class="lock__icon" src="/img/logos/inscribe-app.svg" width="64" height="64" alt="" />
+          <span class="lock__badge"><Icon name="lock-keyhole" /></span>
+        </div>
+        <h1 id="lock-title" class="lock__title">Inscribe AI</h1>
+        <p class="lock__meta">{L.kind} · 2025</p>
+        <p class="lock__lead">{L.lead}</p>
+        <div class="lock__view" data-view="pass">
+          <form class="lock__form" id="lock-form" novalidate>
+            <label class="lock__label" for="lock-pass">{L.label}</label>
+            <div class="lock__field">
+              <input id="lock-pass" name="password" type="password" autocomplete="current-password" required aria-describedby="lock-msg" />
+              <button class="lock__eye" type="button" aria-pressed="false" aria-label={L.show} data-show={L.show} data-hide={L.hide}><Icon name="eye" /></button>
+            </div>
+            <p class="lock__msg" id="lock-msg" role="alert" aria-live="assertive"></p>
+            <button class="lock__go" type="submit" data-busy={L.busy}><span>{L.open}</span><Icon name="arrow-right" /></button>
+          </form>
+          <noscript><p class="lock__msg is-on">{L.nojs}</p></noscript>
+          <div class="lock__ask">
+            <span>{L.need}</span>
+            <button class="lock__switch" type="button" data-to="ask"><Icon name="user-round-plus" />{L.request}</button>
+          </div>
+        </div>
+        <div class="lock__view" data-view="ask" hidden>
+          <form class="lock__req" id="lock-req" novalidate data-key={CONTACT.web3formsKey} data-subject={L.subject} data-mail={CONTACT.email}>
+            <p class="lock__sub">{L.reqLead}</p>
+            <label class="lock__label" for="req-name">{L.name}</label>
+            <input class="lock__input" id="req-name" name="name" type="text" autocomplete="name" required data-msg={L.needName} />
+            <label class="lock__label" for="req-email">{L.email}</label>
+            <input class="lock__input" id="req-email" name="email" type="email" autocomplete="email" required data-msg={L.needEmail} />
+            <label class="lock__label" for="req-company">{L.company} <small>{L.optional}</small></label>
+            <input class="lock__input" id="req-company" name="company" type="text" autocomplete="organization" />
+            <input type="checkbox" name="botcheck" class="lock__trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <p class="lock__msg" id="req-msg" role="alert" aria-live="assertive"></p>
+            <button class="lock__go" type="submit" data-busy={L.sending}><span>{L.send}</span><Icon name="send" /></button>
+          </form>
+          <div class="lock__sent" hidden tabindex="-1">
+            <span class="lock__check" aria-hidden="true"><Icon name="check" /></span>
+            <p class="lock__senttitle">{L.sentTitle}</p>
+            <p class="lock__senttext">{L.sentText} <b data-sent-to></b>.</p>
+          </div>
+          <div class="lock__ask">
+            <span>{L.have}</span>
+            <button class="lock__switch" type="button" data-to="pass"><Icon name="key-round" />{L.enter}</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script is:inline define:vars={{ bad: L.bad, off: L.off, fail: L.fail, preview: L.preview, lang }}>
+      (function () {
+        var KEY = 'inscribe-pass', SWITCH = 'inscribe-switch';
+        var store = {
+          get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+          set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} },
+          del: function (k) { try { sessionStorage.removeItem(k); } catch (e) {} },
+        };
+        var form = document.getElementById('lock-form');
+        var input = document.getElementById('lock-pass');
+        var msg = document.getElementById('lock-msg');
+        var go = form.querySelector('.lock__go');
+        var eye = form.querySelector('.lock__eye');
+        var say = function (el, text) { el.textContent = text; el.classList.add('is-on'); };
+
+        // Two views in one card: the password, or a request for it.
+        // Close: back to where the visitor came from on this site, or to the work list.
+        var close = document.querySelector('.lock__close');
+        close.addEventListener('click', function (e) {
+          try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); } } catch (err) {}
+        });
+        document.addEventListener('keydown', function (e) { var a = document.activeElement; if (e.key === 'Escape' && !(a && a.tagName === 'INPUT' && a.value)) close.click(); });
+        var views = document.querySelectorAll('.lock__view');
+        var showView = function (name) {
+          views.forEach(function (v) { v.hidden = v.dataset.view !== name; });
+          var first = document.querySelector('.lock__view[data-view="' + name + '"] input:not([tabindex="-1"])');
+          if (first) first.focus();
+        };
+        document.querySelectorAll('[data-to]').forEach(function (b) { b.addEventListener('click', function () { showView(b.dataset.to); }); });
+
+        // The encrypted page sits after this script, so the form is usable at once; it is read when needed.
+        var vault = null;
+        var getVault = function () {
+          if (vault) return vault;
+          try { vault = JSON.parse(document.getElementById('vault').textContent || '{}'); } catch (e) { vault = {}; }
+          return vault;
+        };
+        var canDecrypt = !!(window.crypto && crypto.subtle && window.TextEncoder);
+        if (!canDecrypt) { say(msg, off); input.disabled = true; go.disabled = true; }
+        var bytes = function (b64) { var s = atob(b64), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
+        var open = function (pass) {
+          var v = getVault();
+          if (!v.data) return Promise.reject(new Error('empty'));
+          return crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey'])
+            .then(function (base) { return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: bytes(v.salt), iterations: v.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']); })
+            .then(function (key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(v.iv) }, key, bytes(v.data)); })
+            .then(function (plain) { return JSON.parse(new TextDecoder().decode(plain)); });
+        };
+        // The decrypted page replaces this one and runs its own scripts. Its screens come with it as data URLs.
+        // A small listener goes in with it: following a link to the other language opens it without asking again.
+        var keep = '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href*=\\"work/inscribe\\"]");if(a)try{sessionStorage.setItem("' + SWITCH + '","1")}catch(_){}},true)<\/script>';
+        var show = function (pack) {
+          var html = pack.html;
+          Object.keys(pack.imgs || {}).forEach(function (name) {
+            html = html.split('sealed-img/' + name + '.webp').join('data:image/webp;base64,' + pack.imgs[name]);
+          });
+          html = html.replace('</body>', keep + '</body>');
+          document.open(); document.write(html); document.close();
+        };
+        var label = go.querySelector('span'), idle = label.textContent;
+        var busy = function (on) { go.disabled = on; label.textContent = on ? go.dataset.busy : idle; form.classList.toggle('is-busy', on); };
+        eye.addEventListener('click', function () {
+          var on = input.type === 'password';
+          input.type = on ? 'text' : 'password';
+          eye.setAttribute('aria-pressed', String(on));
+          eye.setAttribute('aria-label', on ? eye.dataset.hide : eye.dataset.show);
+          input.focus();
+        });
+        input.addEventListener('input', function () { msg.classList.remove('is-on'); input.removeAttribute('aria-invalid'); });
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var pass = input.value.trim();
+          if (!pass || !canDecrypt) { input.focus(); return; }
+          busy(true);
+          open(pass).then(function (pack) { store.set(KEY, pass); show(pack); }).catch(function () {
+            busy(false); say(msg, bad);
+            input.setAttribute('aria-invalid', 'true');
+            input.select();
+          });
+        });
+
+        // Request access: name and email go to my inbox (Web3Forms), with the visitor's email as reply-to.
+        var req = document.getElementById('lock-req');
+        var rmsg = document.getElementById('req-msg');
+        var sent = document.querySelector('.lock__sent');
+        var rgo = req.querySelector('.lock__go'), rlabel = rgo.querySelector('span'), ridle = rlabel.textContent;
+        var need = [].slice.call(req.querySelectorAll('input[required]'));
+        need.forEach(function (i) { i.addEventListener('input', function () { i.removeAttribute('aria-invalid'); rmsg.classList.remove('is-on'); }); });
+        var isPreview = /claudeusercontent\.com$|claude\.ai$/.test(location.hostname);
+        req.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var badField = need.find(function (i) { return !i.value.trim() || !i.checkValidity(); });
+          if (badField) { badField.setAttribute('aria-invalid', 'true'); say(rmsg, badField.dataset.msg); badField.focus(); return; }
+          if (req.querySelector('.lock__trap').checked) return;
+          if (isPreview) { say(rmsg, preview); return; }
+          var name = document.getElementById('req-name').value.trim(), email = document.getElementById('req-email').value.trim(), company = document.getElementById('req-company').value.trim();
+          rgo.disabled = true; rlabel.textContent = rgo.dataset.busy;
+          fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              access_key: req.dataset.key,
+              subject: req.dataset.subject + ': ' + name + (company ? ' (' + company + ')' : ''),
+              from_name: 'Portfolio',
+              name: name, email: email, company: company || '-',
+              message: 'Access request for the Inscribe AI case study (' + lang.toUpperCase() + ' page). Reply to this email with the password.',
+            }),
+          }).then(function (r) { return r.json(); }).then(function (res) {
+            if (!res.success) throw new Error('no');
+            req.hidden = true; sent.querySelector('[data-sent-to]').textContent = email; sent.hidden = false; sent.focus();
+          }).catch(function () {
+            rgo.disabled = false; rlabel.textContent = ridle;
+            rmsg.innerHTML = ''; rmsg.append(fail + ' ');
+            var a = document.createElement('a'); a.href = 'mailto:' + req.dataset.mail; a.textContent = req.dataset.mail; rmsg.append(a);
+            rmsg.classList.add('is-on');
+          });
+        });
+
+        // Coming from the other language of the unlocked page: open straight away. Otherwise always ask.
+        var saved = store.get(KEY), switching = store.get(SWITCH);
+        store.del(SWITCH);
+        var start = function () {
+          if (saved && switching && canDecrypt) {
+            busy(true);
+            open(saved).then(show).catch(function () { busy(false); store.del(KEY); document.documentElement.classList.remove('is-opening'); input.focus(); });
+          } else {
+            document.documentElement.classList.remove('is-opening');
+            input.focus({ preventScroll: true });
+          }
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+      })();
+    </script>
+    <script type="application/json" id="vault" set:html={JSON.stringify(vault)} />
+  </body>
+</html>

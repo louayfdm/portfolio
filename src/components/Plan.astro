@@ -1,0 +1,16 @@
+---
+// A test plan as a table (round 16): what to ask, what to watch, what would change.
+import Icon from './Icon.astro';
+interface Props { head: [string, string, string]; rows: [string, string, string][] }
+const { head, rows } = Astro.props;
+---
+<div class="plan" role="table" data-plan>
+  <div class="plan__row plan__row--head" role="row">{head.map((x) => <span role="columnheader">{x}</span>)}</div>
+  {rows.map((r, i) => (
+    <div class="plan__row" role="row" style={`--i:${i}`}>
+      <span role="cell" class="plan__q">{r[0]}</span>
+      <span role="cell" data-label={head[1]}><Icon name="eye" />{r[1]}</span>
+      <span role="cell" class="plan__then" data-label={head[2]}><Icon name="corner-down-right" />{r[2]}</span>
+    </div>
+  ))}
+</div>

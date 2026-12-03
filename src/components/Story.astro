@@ -1,0 +1,299 @@
+---
+// Visual stories built in code around real screens: versions, merges, brands, suites.
+import Icon from './Icon.astro';
+import Dial from './Dial.astro';
+import Rebrand from './Rebrand.astro';
+import PageScroll from './PageScroll.astro';
+import Asks from './Asks.astro';
+import Walk from './Walk.astro';
+import Chat from './Chat.astro';
+import Trust from './Trust.astro';
+import Anatomy from './Anatomy.astro';
+import Tree from './Tree.astro';
+import Plan from './Plan.astro';
+import Pipe from './Pipe.astro';
+import Filing from './Filing.astro';
+import Sidebars from './Sidebars.astro';
+import Orbit from './Orbit.astro';
+import type { Lang, Story } from '../data/types';
+interface Props { story: Story; lang: Lang; points?: { icon?: string; title: string; text: string }[] }
+const { story, lang, points } = Astro.props;
+const fr = lang === 'fr';
+const scr = (img: string) => `/img/${img}-scr.webp`;
+// Omniflow brand slide (Keyrus prototypes, 257:8999): 3 tilted orbits, dots and labels around the mark.
+const orbits = [
+  { d: 'M637.4 355.1C784.8 502.4 821.2 704.8 718.9 807.2C616.5 909.5 414.1 873.1 266.8 725.7C119.4 578.4 83 376 185.3 273.6C287.7 171.3 490.1 207.7 637.4 355.1Z', g: [185.3, 273.6, 718.9, 807.2] },
+  { d: 'M681.6 310.9C828.9 458.3 865.4 660.7 763 763C660.7 865.4 458.3 828.9 310.9 681.6C163.6 534.2 127.1 331.8 229.5 229.5C331.8 127.1 534.2 163.6 681.6 310.9Z', g: [229.5, 229.5, 763, 763] },
+  { d: 'M725.7 266.8C873.1 414.1 909.5 616.5 807.2 718.9C704.8 821.2 502.4 784.8 355.1 637.4C207.7 490.1 171.3 287.7 273.6 185.3C376 83 578.4 119.4 725.7 266.8Z', g: [273.6, 185.3, 807.2, 718.9] },
+];
+// Center Flow nodes, in % of the square stage, clockwise from top left: Use, Read, Change, Help.
+const cfPts = [[18, 18], [82, 18], [82, 82], [18, 82]];
+// Dots in the slide, clockwise from the top: Use, Read, Change, Help.
+const orbPts = [
+  { x: 29.2, y: 17.1, side: 'r' },
+  { x: 71.6, y: 34.5, side: 'r' },
+  { x: 40.1, y: 75.5, side: 'r' },
+  { x: 24.0, y: 45.7, side: 'l' },
+];
+// 4 products: each screen is cropped onto the part that shows what the product is for (x, y as a share of the image, then zoom).
+const zooms: Record<string, [number, number, number]> = {
+  'omni/web-lines': [0.02, 0.1, 1.75],
+  'omni/ct-service': [0.13, 0.13, 1.8],
+  'omni/360': [0.58, 0.085, 2.4],
+};
+const toolZoom = (img?: string) => { const z = img ? zooms[img] : undefined; return z ? `--zx:${z[0]};--zy:${z[1]};--zs:${z[2]}` : ''; };
+---
+{story.kind === 'evolution' && (
+  <Dial label={fr ? 'Versions de l’app' : 'App versions'} items={story.imgs.map((img, i) => ({ img, label: story.labels[i], sub: story.texts?.[i] }))} />
+)}
+
+{story.kind === 'merge' && (
+  <div class="scn scn--merge" data-scene style="--n:3">
+    <div class="scn__pin">
+      <div class="mg">
+        {story.imgs.map((img, i) => (
+          <div class:list={['mg__app', i === 1 && 'mg__app--mid']} style={`--d:${i - 1}`}>
+            <p class="mg__name">{story.icons[i] ? <img src={`/img/logos/${story.icons[i]}.svg`} alt="" width="28" height="28" /> : <span class="mg__dot" aria-hidden="true"></span>}{story.labels[i]}</p>
+            <div class="phone">
+              <div class="phone__screen">
+                <img src={scr(img)} width="720" height="1621" alt={story.labels[i]} loading="lazy" />
+                {i === 1 && <span class="mg__splash" aria-hidden="true"><img src="/img/logos/max-it-orange.svg" alt="" width="120" height="120" /></span>}
+                {i === 1 && <img class="mg__new" src={scr(story.result)} width="720" height="1621" alt={story.resultLabel} loading="lazy" />}
+              </div>
+            </div>
+          </div>
+        ))}
+        <p class="mg__result"><img src="/img/logos/max-it-orange.svg" alt="" width="34" height="34" />{story.resultLabel}</p>
+      </div>
+      <p class="mg__cap"><span class="mg__cap1">{fr ? '3 apps pour un même client' : '3 apps for one customer'}</span><span class="mg__cap2">{fr ? 'Une seule app : Max it' : 'One app: Max it'}</span></p>
+    </div>
+  </div>
+)}
+
+{story.kind === 'compare' && (
+  <figure class="st st--compare" data-compare style="--x:50%">
+    <div class="cmp__labels">
+      <span class="cmp__chip"><img src={`/img/logos/${story.logos[0]}.svg`} alt="" />{story.labels[0]}</span>
+      <span class="cmp__chip"><img src={`/img/logos/${story.logos[1]}.svg`} alt="" />{story.labels[1]}</span>
+    </div>
+    <div class="cmp">
+      <div class="browser">
+        <div class="browser__bar" aria-hidden="true"><i></i><i></i><i></i><span>iam.ma</span></div>
+        <div class="cmp__wrap">
+          <img class="cmp__new" src={`/img/${story.imgs[1]}.webp`} width="1600" height="1087" alt={story.labels[1]} loading="lazy" />
+          <img class="cmp__old" src={`/img/${story.imgs[0]}.webp`} width="1600" height="1087" alt={story.labels[0]} loading="lazy" />
+          <span class="cmp__handle" aria-hidden="true"><Icon name="chevrons-left-right" /></span>
+        </div>
+      </div>
+      <input class="cmp__range" type="range" min="0" max="100" value="50" aria-label={fr ? 'Comparer les 2 identités : faire glisser' : 'Compare the 2 identities: drag'} />
+    </div>
+  </figure>
+)}
+
+{story.kind === 'brands' && (
+  <Rebrand lang={lang} imgs={story.imgs} labels={story.labels} logos={story.logos} changes={story.changes} stays={story.stays} changesTitle={story.changesTitle} staysTitle={story.staysTitle} points={points} />
+)}
+
+{story.kind === 'asks' && <Asks items={story.items} />}
+
+{story.kind === 'chat' && <Chat items={story.items} avatar="inscribe-app" name="Inscribe AI" />}
+
+{story.kind === 'trust' && <Trust place={story.place} steps={story.steps} off={story.off} />}
+
+{story.kind === 'anatomy' && <Anatomy img={story.img} pins={story.pins} alt={story.alt} />}
+
+{story.kind === 'tree' && <Tree root={story.root} spaces={story.spaces} rule={story.rule} people={story.people} files={story.files} history={story.history} />}
+
+{story.kind === 'orbit' && <Orbit hub={story.hub} parts={story.parts} flow={story.flow} others={story.others} hint={story.hint} />}
+
+{story.kind === 'sidebars' && <Sidebars before={story.before} after={story.after} ui={story.ui} />}
+
+{story.kind === 'filing' && <Filing before={story.before} after={story.after} />}
+
+{story.kind === 'pipe' && <Pipe steps={story.steps} outs={story.outs} cap={story.cap} label={story.label} vertical={story.vertical} />}
+
+{story.kind === 'plan' && <Plan head={story.head} rows={story.rows} />}
+
+{story.kind === 'walk' && <Walk steps={story.steps} label={fr ? 'Étapes' : 'Steps'} />}
+
+{story.kind === 'page' && (
+  <PageScroll img={story.img} h={story.h} chapters={story.chapters} label={fr ? 'Sections de la page' : 'Sections of the page'} alt={fr ? 'La landing page complète' : 'The full landing page'} />
+)}
+
+{story.kind === 'journey' && (
+  <figure class="st st--journey" data-orb aria-label={story.center.name}>
+    <div class="orb">
+    <div class="orb__stage">
+      <div class="orb__sq">
+        <svg class="orb__art" viewBox="0 0 993 993" aria-hidden="true">
+          <defs>
+            {orbits.map((o, k) => (
+              <linearGradient id={`orb-g${k}`} x1={o.g[0]} y1={o.g[1]} x2={o.g[2]} y2={o.g[3]} gradientUnits="userSpaceOnUse">
+                <stop stop-color="#6856F6" /><stop offset=".333" stop-color="#FF77E9" /><stop offset=".734" stop-color="#29F0A8" /><stop offset="1" stop-color="#3A8CFE" />
+              </linearGradient>
+            ))}
+          </defs>
+          {orbits.map((o, k) => <path class="orb__path" style={`--k:${k}`} d={o.d} stroke={`url(#orb-g${k})`} pathLength="1" />)}
+        </svg>
+        <div class="orb__core"><span class="orb__ring"></span><img src="/img/logos/omniflow-glyph.svg" alt="" width="35" height="36" /></div>
+        <p class="orb__cap">{story.center.name}</p>
+        {story.stages.map((st, i) => (
+          <button type="button" class:list={['orb__pt', `orb__pt--${orbPts[i].side}`]} style={`left:${orbPts[i].x}%;top:${orbPts[i].y}%;--i:${i}`} data-i={i} aria-pressed="false">
+            <i class="orb__dot" aria-hidden="true"></i><span>{st.verb}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+    {story.stages.map((st, i) => (
+      <article class:list={['orb__item', `orb__item--${i}`]} data-i={i} style={`--i:${i}`} tabindex="0">
+        <p class="orb__tag"><i class="orb__dot" aria-hidden="true"></i>{String(i + 1).padStart(2, '0')} / {st.verb}</p>
+        <h3>{st.title}</h3>
+        <p class="orb__text">{st.text}</p>
+        {st.products.length > 0 && <ul class="orb__products">{st.products.map((x) => <li>{x}</li>)}</ul>}
+      </article>
+    ))}
+    </div>
+  </figure>
+)}
+
+{story.kind === 'tools' && (
+  <div class="tools4">
+    {story.items.map((it) => (
+      <article class="tool">
+        {it.cover ? <div class="tool__img tool__img--cover"><img src={`/img/${it.cover}.webp`} width="1600" height="900" alt="" loading="lazy" decoding="async" /></div> :
+        <div class:list={['tool__img', it.phone && 'tool__img--phone']}>{it.phone ? (it.imgs ?? [it.img]).map((im) => <div class="phone"><div class="phone__screen"><img src={scr(im)} width="720" height="1621" alt="" loading="lazy" /></div></div>) : <span class="tool__view" style={toolZoom(it.img)}><img src={`/img/${it.img}.webp`} alt="" loading="lazy" /></span>}</div>}
+        <div class="tool__txt">
+          {(it.logos?.length || it.labels?.length) ? (
+            <ul class="tool__logos" aria-label={fr ? 'Modules' : 'Modules'}>
+              {it.logos?.map((l) => <li><img src={`/img/logos/${l}.svg`} alt={l.includes('selfcare') ? 'Selfcare' : l.includes('marketplace') ? 'Marketplace' : l.includes('-ct-') ? 'Control Tower' : 'Omniflow 360'} height="18" /></li>)}
+              {it.labels?.map((l) => <li class="tool__label">{l}</li>)}
+            </ul>
+          ) : <span class="tool__ico"><Icon name={it.icon} /></span>}
+          <h3>{it.name}</h3>
+          <p class="tool__who">{it.who}</p>
+          <p>{it.text}</p>
+        </div>
+      </article>
+    ))}
+  </div>
+)}
+
+{story.kind === 'flow' && (
+  <ol class="flow3">
+    {story.items.map((it, i) => (
+      <li style={`--i:${i}`}>
+        <span class="flow3__ico"><Icon name={it.icon} /></span>
+        <h3>{it.name}</h3>
+        <p>{it.text}</p>
+      </li>
+    ))}
+  </ol>
+)}
+
+{story.kind === 'cut' && (
+  <figure class="st st--cut">
+    <ul class="cut">
+      {story.items.map((it) => (
+        <li>
+          <span class="cut__tag"><Icon name="scissors" />{story.tag}</span>
+          <span class="cut__ico"><Icon name={it.icon} /></span>
+          <h3>{it.name}</h3>
+          <p>{it.text}</p>
+        </li>
+      ))}
+    </ul>
+  </figure>
+)}
+
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Scroll scenes: the section stays pinned while the visitor scrolls through it.
+  // --p goes from 0 to 1 across the scene; the step index follows it.
+  const scenes = [...document.querySelectorAll<HTMLElement>('[data-scene]')];
+  if (scenes.length && !still) {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      scenes.forEach((sc) => {
+        const pin = sc.querySelector<HTMLElement>('.scn__pin')!;
+        const r = sc.getBoundingClientRect();
+        const run = r.height - pin.offsetHeight;
+        const top = parseFloat(getComputedStyle(pin).top) || 0;
+        const q = Math.min(1, Math.max(0, (top - r.top) / (run || 1)));
+        sc.style.setProperty('--p', q.toFixed(4));
+        const n = Number(getComputedStyle(sc).getPropertyValue('--n')) || 1;
+        const step = Math.min(n - 1, Math.floor(q * n * 0.999));
+        if (sc.dataset.step !== String(step)) {
+          // Between 2 versions, a short splash in the brand gradient covers the swap.
+          if (sc.dataset.step !== undefined && sc.hasAttribute('data-splash')) { sc.classList.remove('is-flash'); void sc.offsetWidth; sc.classList.add('is-flash'); }
+          sc.dataset.step = String(step);
+          sc.querySelectorAll<HTMLElement>('[data-step]').forEach((el) => {
+            const k = Number(el.dataset.step);
+            el.classList.toggle('is-on', k === step);
+            el.classList.toggle('was', k < step);
+          });
+        }
+      });
+    };
+    scenes.forEach((sc) => { if (sc.hasAttribute('data-splash')) sc.classList.add('has-splash'); });
+    const ask = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', ask);
+    update();
+  }
+  // Step stories: one screen at a time, auto-advancing while in view.
+  document.querySelectorAll<HTMLElement>('[data-cycle]').forEach((root) => {
+    if (root.dataset.ready) return;
+    root.dataset.ready = '1';
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('.step')];
+    const imgs = [...root.querySelectorAll<HTMLElement>('.phone__img')];
+    const ms = Number(root.dataset.interval || 2800);
+    root.style.setProperty('--ms', `${ms}ms`);
+    let i = 0, timer = 0, visible = false, paused = false;
+    const show = (n: number) => {
+      i = n;
+      tabs.forEach((t, k) => { t.classList.toggle('is-on', k === n); t.setAttribute('aria-selected', String(k === n)); });
+      imgs.forEach((im, k) => { im.classList.toggle('is-on', k === n); im.classList.toggle('was', k < n); });
+      root.dataset.step = String(n);
+    };
+    const tick = () => { clearTimeout(timer); if (!visible || paused || still) return; timer = window.setTimeout(() => { show((i + 1) % tabs.length); tick(); }, ms); };
+    tabs.forEach((t, k) => t.addEventListener('click', () => { paused = true; root.classList.add('is-paused'); clearTimeout(timer); show(k); }));
+    new IntersectionObserver((es) => es.forEach((e) => { visible = e.isIntersecting; root.classList.toggle('is-live', visible && !paused); if (visible) { show(i); tick(); } else clearTimeout(timer); }), { threshold: 0.35 }).observe(root);
+  });
+  // Omniflow loop: a dot and its block point at the same moment. Hover to look, click to keep it.
+  document.querySelectorAll<HTMLElement>('[data-orb]').forEach((root) => {
+    const items = [...root.querySelectorAll<HTMLElement>('.orb__item')];
+    const pts = [...root.querySelectorAll<HTMLButtonElement>('.orb__pt')];
+    let kept = -1;
+    const set = (n: number) => {
+      root.classList.toggle('has-focus', n >= 0);
+      items.forEach((el, k) => el.classList.toggle('is-on', k === n));
+      pts.forEach((el, k) => { el.classList.toggle('is-on', k === n); el.setAttribute('aria-pressed', String(k === n && kept === n)); });
+    };
+    const bind = (el: HTMLElement, n: number) => {
+      el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') set(n); });
+      el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') set(kept); });
+      el.addEventListener('click', () => { kept = kept === n ? -1 : n; set(kept); });
+      el.addEventListener('focus', () => set(n));
+      el.addEventListener('blur', () => set(kept));
+      el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && el.tagName !== 'BUTTON') { e.preventDefault(); el.click(); } });
+    };
+    items.forEach((el, n) => bind(el, n));
+    pts.forEach((el, n) => bind(el, n));
+    // The scene draws itself once, when a fifth of it is on screen.
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      root.classList.add('in');
+      setTimeout(() => root.classList.add('done'), 1800);
+      io.disconnect();
+    }), { threshold: 0.2 });
+    io.observe(root);
+  });
+  // Played stories: run once when they reach the screen (also when scrolled past).
+  const plays = [...document.querySelectorAll<HTMLElement>('[data-play]')];
+  if (plays.length) {
+    const check = () => plays.forEach((root) => { if (!root.classList.contains('in') && root.getBoundingClientRect().top < innerHeight * 0.7) root.classList.add('in'); });
+    addEventListener('scroll', () => requestAnimationFrame(check), { passive: true });
+    check();
+  }
+</script>

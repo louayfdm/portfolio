@@ -1,0 +1,38 @@
+---
+// Small live pieces of a product, built in code for a decision card (round 19). They loop while on screen
+// (see .mini in cs.css): the answer styles take turns, the source mark opens its source.
+import Icon from './Icon.astro';
+interface Props { kind: 'styles' | 'source'; lang: 'en' | 'fr' }
+const { kind, lang } = Astro.props;
+const fr = lang === 'fr';
+const styles = [
+  { name: 'Executive Brief', c: '#F2994A' },
+  { name: 'Case Illustration', c: '#27AE60' },
+  { name: 'Legislative Context', c: '#EB5757' },
+  { name: 'Contextual Enquiry', c: '#9B51E0' },
+];
+---
+{kind === 'styles' && (
+  <div class="mini mini--styles" data-mini aria-hidden="true">
+    <div class="mini__menu">
+      <p class="mini__cap">{fr ? 'Style de réponse' : 'Answer style'}</p>
+      <ul>
+        {styles.map((st, i) => (
+          <li style={`--i:${i};--c:${st.c}`}><i></i><span>{st.name}</span><Icon name="check" /></li>
+        ))}
+      </ul>
+    </div>
+    <div class="mini__composer"><span>How to create a startup on UAE</span><b><Icon name="arrow-up" /></b></div>
+  </div>
+)}
+{kind === 'source' && (
+  <div class="mini mini--source" data-mini aria-hidden="true">
+    <p class="mini__h">1. Choose Your Business Activity</p>
+    <p class="mini__p"><span class="mini__claim"><b>Identify your business type:</b> determine the nature of your startup. This will influence the type of license required.</span><span class="mini__mark"><Icon name="landmark" /></span></p>
+    <div class="mini__src">
+      <p class="mini__site"><Icon name="landmark" />moec.gov.ae</p>
+      <p class="mini__title">Establishing Businesses | Ministry of Economy – UAE</p>
+      <p class="mini__ex">The process of establishing a company in the UAE involves only a few simple steps, in all seven emirates.</p>
+    </div>
+  </div>
+)}

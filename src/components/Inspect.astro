@@ -1,0 +1,112 @@
+---
+// A real component from the library on a Figma-like canvas: switch the variable mode and see it change.
+// Hover or tap a layer for a short note: colour variables, text style, radius or spacing tokens.
+// Max it also shows its atoms, molecules and organism.
+import Icon from './Icon.astro';
+import type { ISpec } from '../data/inspect';
+interface Props { spec: ISpec; lang: 'en' | 'fr'; modeNames?: string[]; levels?: boolean }
+const { spec, lang, modeNames, levels = false } = Astro.props;
+const fr = lang === 'fr';
+const modes = spec.modes.map((m, i) => modeNames?.[i] ?? m.name);
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+const scale = spec.width / spec.w;
+const box = (b: [number, number, number, number]) => `left:${pct(b[0], spec.w)};top:${pct(b[1], spec.h)};width:${pct(b[2], spec.w)};height:${pct(b[3], spec.h)}`;
+const levelNames: [string, string][] = [['atom', fr ? 'Atomes' : 'Atoms'], ['mol', fr ? 'Molécules' : 'Molecules'], ['org', fr ? 'Organisme' : 'Organism']];
+const t = fr ? { fill: 'Fond', stroke: 'Contour', text: 'Texte', style: 'Style', radius: 'Arrondi', padding: 'Marge' } : { fill: 'Fill', stroke: 'Stroke', text: 'Text', style: 'Style', radius: 'Radius', padding: 'Padding' };
+---
+<div class="insp" data-insp style={`--cw:${spec.width}px;--ar:${spec.w} / ${spec.h}`}>
+  <div class="insp__bar">
+    <div class="insp__seg" role="group" aria-label={fr ? 'Mode des variables' : 'Variable mode'}>
+      <span class="insp__lbl"><Icon name="layers" />Mode</span>
+      {modes.map((m, i) => <button type="button" class:list={['insp__mode', i === 0 && 'is-on']} data-mode={i} aria-pressed={i === 0 ? 'true' : 'false'}>{m}</button>)}
+    </div>
+    {levels && spec.levels && (
+      <div class="insp__seg" role="group" aria-label="Atomic Design">
+        <span class="insp__lbl"><Icon name="atom" />Atomic</span>
+        {levelNames.map(([id, n]) => <button type="button" class="insp__lvbtn" data-lv={id} aria-pressed="false">{n}</button>)}
+      </div>
+    )}
+  </div>
+  <div class="insp__canvas">
+    <div class="insp__comp">
+      {spec.modes.map((m, i) => <img class:list={['insp__img', i === 0 && 'is-on']} data-mode={i} src={m.src} width={spec.w} height={spec.h} alt={i === 0 ? modes[i] : ''} loading="lazy" decoding="async" />)}
+      {levels && spec.levels?.map((l) => <i class="insp__lv" data-level={l.level} style={`${box(l.box)};border-radius:${Math.min(l.r ?? 0, l.box[2] / 2, l.box[3] / 2) * scale}px`} aria-hidden="true"></i>)}
+      {spec.layers.map((l, i) => <button type="button" class="insp__hot" data-l={i} style={box(l.b)} aria-label={l.n}></button>)}
+      <div class="insp__tip" role="status" hidden></div>
+    </div>
+    <p class="insp__hint"><Icon name="mouse-pointer-2" />{fr ? 'Survolez ou touchez un élément pour voir ses variables.' : 'Hover or tap an element to see its variables.'}</p>
+  </div>
+  <script type="application/json" is:inline set:html={JSON.stringify({ layers: spec.layers, t })}></script>
+</div>
+
+<script>
+  type V = string | string[];
+  type Layer = { n: string; b: number[]; c?: { k: string; t?: V; v: V }[]; s?: string[]; r?: string; p?: string };
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
+  const css = (v: string) => {
+    const m = v.match(/^#([0-9A-F]{6})\s+(\d+)%$/i);
+    if (!m) return v;
+    const n = parseInt(m[1], 16);
+    return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${Number(m[2]) / 100})`;
+  };
+  document.querySelectorAll<HTMLElement>('[data-insp]').forEach((root) => {
+    if (root.dataset.ready) return;
+    root.dataset.ready = '1';
+    const { layers, t } = JSON.parse(root.querySelector('script[type="application/json"]')!.textContent || '{}') as { layers: Layer[]; t: Record<string, string> };
+    const comp = root.querySelector<HTMLElement>('.insp__comp')!;
+    const tip = root.querySelector<HTMLElement>('.insp__tip')!;
+    const imgs = [...root.querySelectorAll<HTMLImageElement>('.insp__img')];
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('.insp__mode')];
+    const lvs = [...root.querySelectorAll<HTMLButtonElement>('.insp__lvbtn')];
+    const hots = [...root.querySelectorAll<HTMLButtonElement>('.insp__hot')];
+    let mode = 0, pinned = -1, shown = -1;
+    const pick = (v: V | undefined) => (Array.isArray(v) ? v[mode] : v) ?? '';
+    const html = (l: Layer) => {
+      let out = `<b class="insp__tn">${esc(l.n)}</b>`;
+      (l.c ?? []).forEach((c) => {
+        const val = pick(c.v), tok = pick(c.t);
+        out += `<span class="insp__tr"><i class="insp__sw" style="background:${css(val)}"></i><em>${t[c.k]}</em>${tok ? esc(tok) : ''}<small>${esc(val)}</small></span>`;
+      });
+      if (l.s) out += `<span class="insp__tr"><i class="insp__aa">Aa</i><em>${t.style}</em>${l.s.map(esc).join(' · ')}</span>`;
+      if (l.r) out += `<span class="insp__tr"><i class="insp__ic">◜</i><em>${t.radius}</em>${esc(l.r)}</span>`;
+      if (l.p) out += `<span class="insp__tr"><i class="insp__ic">⇥</i><em>${t.padding}</em>${esc(l.p)}</span>`;
+      return out;
+    };
+    // The note is laid over the canvas (absolute), so showing it never moves the component.
+    const show = (i: number) => {
+      if (i < 0) { tip.hidden = true; shown = -1; hots.forEach((h) => h.classList.remove('is-on')); return; }
+      const l = layers[i];
+      tip.innerHTML = html(l);
+      tip.hidden = false;
+      shown = i;
+      hots.forEach((h, k) => h.classList.toggle('is-on', k === i));
+      const r = hots[i].getBoundingClientRect(), c = comp.getBoundingClientRect();
+      const tw = tip.offsetWidth, th = tip.offsetHeight;
+      const canvas = root.querySelector<HTMLElement>('.insp__canvas')!.getBoundingClientRect();
+      let x = r.left - c.left;
+      x = Math.max(canvas.left - c.left + 8, Math.min(x, canvas.right - c.left - tw - 8));
+      let y = r.bottom - c.top + 8;
+      if (r.bottom + th + 8 > canvas.bottom - 4) y = r.top - c.top - th - 8;
+      if (r.top - th - 8 < canvas.top + 4 && y < 0) y = r.bottom - c.top + 8;
+      tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    };
+    hots.forEach((h, i) => {
+      h.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(i); });
+      h.addEventListener('click', () => { pinned = pinned === i ? -1 : i; show(pinned); });
+      h.addEventListener('focus', () => show(i));
+    });
+    comp.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') show(pinned); });
+    root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget as Node)) { pinned = -1; show(-1); } });
+    tabs.forEach((b, k) => b.addEventListener('click', () => {
+      mode = k;
+      tabs.forEach((x, j) => { x.classList.toggle('is-on', j === k); x.setAttribute('aria-pressed', String(j === k)); });
+      imgs.forEach((im, j) => { im.classList.toggle('is-on', j === k); im.alt = j === k ? (tabs[j].textContent || '') : ''; });
+      if (shown >= 0) show(shown);
+    }));
+    lvs.forEach((b) => b.addEventListener('click', () => {
+      const on = root.dataset.lv === b.dataset.lv ? '' : (b.dataset.lv as string);
+      root.dataset.lv = on;
+      lvs.forEach((x) => { x.classList.toggle('is-on', x.dataset.lv === on); x.setAttribute('aria-pressed', String(x.dataset.lv === on)); });
+    }));
+  });
+</script>

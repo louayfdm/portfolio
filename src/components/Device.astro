@@ -1,0 +1,22 @@
+---
+// A real screen inside a device frame. Phones use the top crop, browsers the desktop top crop.
+import meta from '../../img-meta.json';
+interface Props { img: string; kind?: 'phone' | 'browser'; alt?: string; eager?: boolean; class?: string; style?: string; badge?: string; badgeAlt?: string }
+const { img, kind = 'phone', alt = '', eager = false, class: cls, style, badge, badgeAlt = '' } = Astro.props;
+const M = meta as Record<string, number[]>;
+const m = M[img] ?? [720, 1560, 0];
+const k3 = `3d/${img.replace('/', '_')}`;
+const r = M[k3];
+---
+{r ? (
+<div class:list={['dev', 'dev--3d', `dev--${kind}`, cls]} style={style}>
+  {badge && <img class="dev__badge" src={`/img/logos/${badge}.svg`} alt={badgeAlt} loading="lazy" />}
+  <img class="dev__img3d" src={`/img/${k3}.webp`} width={r[0]} height={r[1]} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+</div>
+) : (
+<div class:list={['dev', `dev--${kind}`, cls]} style={style}>
+  {badge && <img class="dev__badge" src={`/img/logos/${badge}.svg`} alt={badgeAlt} loading="lazy" />}
+  {kind === 'browser' && <div class="dev__bar" aria-hidden="true"><i></i><i></i><i></i></div>}
+  <div class="dev__screen"><img src={`/img/${img}.webp`} width={m[0]} height={m[1]} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" /></div>
+</div>
+)}

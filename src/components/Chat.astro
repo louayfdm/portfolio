@@ -1,0 +1,19 @@
+---
+// A short chat thread that plays when it comes into view (round 16): the user's question, a typing mark,
+// then the product's answer, one exchange after another. Without script, or with reduced motion, it is all there.
+interface Props { items: { q: string; a: string }[]; avatar: string; name: string }
+const { items, avatar, name } = Astro.props;
+---
+<div class="chat" data-chat>
+  <div class="chat__win">
+    {items.map((it) => (
+      <div class="chat__pair">
+        <div class="chat__msg chat__msg--me"><p>{it.q}</p></div>
+        <div class="chat__msg chat__msg--ai">
+          <img class="chat__av" src={`/img/logos/${avatar}.svg`} width="32" height="32" alt={name} />
+          <div class="chat__body"><span class="chat__typing" aria-hidden="true"><i></i><i></i><i></i></span><p>{it.a}</p></div>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>

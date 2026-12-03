@@ -1,0 +1,31 @@
+---
+// Max it constraints as one block (round 8): the world map is the background, the camera zooms onto Africa
+// and the Middle East and parks them on the right, then the 4 constraint cards come in on the left.
+// Markets are plain marks; pointing at one shows the country's name. Nothing else moves.
+// Map data: Natural Earth via world-atlas, baked into dots by scripts/build-map.mjs.
+import map from '../data/map-dots.json';
+import type { Lang, Project } from '../data/types';
+interface Props { markets: NonNullable<Project['markets']>; lang: Lang }
+const { markets, lang } = Astro.props;
+const pts = map.points as Record<string, number[]>;
+const all = [
+  ...markets.full.map((m) => ({ code: m.code, name: m.name, full: true })),
+  ...markets.partial.map((m) => ({ code: m.code, name: m.name, full: false })),
+];
+const label = lang === 'fr' ? 'Carte des 8 marchés de Max it' : 'Map of the 8 Max it markets';
+---
+<div class="mapx-run" data-smap-run>
+<figure class="mapx" data-smap aria-label={label}>
+  <div class="mapx__stage">
+    <canvas class="smap__cv" aria-hidden="true"></canvas>
+    {all.map((m) => (
+      <span class:list={['smap__pt', !m.full && 'smap__pt--part']} data-code={m.code} tabindex="0" aria-label={m.name}>
+        <i aria-hidden="true"></i>
+        <span class="smap__lb" aria-hidden="true">{m.name}</span>
+      </span>
+    ))}
+  </div>
+  <div class="mapx__cards"><slot /></div>
+  <script type="application/json" class="smap__data" set:html={JSON.stringify({ w: map.w, h: map.h, s: map.s, dots: map.dots, points: all.map((m) => ({ code: m.code, xy: pts[m.code] })) })}></script>
+</figure>
+</div>

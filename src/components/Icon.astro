@@ -1,0 +1,13 @@
+---
+// Line icons from Lucide (ISC licence), read at build time. One stroke for the whole site.
+import fs from 'node:fs';
+import path from 'node:path';
+interface Props { name: string; class?: string; size?: number }
+const { name, class: cls = 'ico', size } = Astro.props;
+let body = '';
+try {
+  const raw = fs.readFileSync(path.join(process.cwd(), 'node_modules/lucide-static/icons', `${name}.svg`), 'utf8');
+  body = raw.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+} catch { body = ''; }
+---
+<svg class={cls} viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={body} />

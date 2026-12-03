@@ -1,167 +1,319 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import Mosaic from '../../../components/Mosaic.astro';
+import Showcase from '../../../components/Showcase.astro';
+import Mini from '../../../components/Mini.astro';
+import Story from '../../../components/Story.astro';
+import System from '../../../components/System.astro';
+import Icon from '../../../components/Icon.astro';
+import SignalMap from '../../../components/SignalMap.astro';
 import { LANGS, projects, t, zainModes } from '../../../data/site';
+import { BRAND } from '../../../data/icons';
+import meta from '../../../../img-meta.json';
+const M = meta as Record<string, number[]>;
 import type { Lang, Project, Block } from '../../../data/types';
+// Menu glyphs (white SVGs) are inlined with currentColor, so they follow the menu's colours like the line icons.
+const glyphs = import.meta.glob('/public/img/logos/*-glyph.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const glyph = (n: string) => (glyphs[`/public/img/logos/${n}.svg`] || '').replace(/fill="white"/gi, 'fill="currentColor"').replace(/<svg /, '<svg class="ico ico--glyph" aria-hidden="true" ');
 
 export function getStaticPaths() {
-  return LANGS.flatMap((lang) =>
-    projects(lang).map((p, i, all) => ({
+  // Confidential case studies (src/data/private, not in the repository) are built at <slug>--sealed.
+  // scripts/seal.mjs then encrypts that page into /<lang>/work/<slug>/ and deletes the readable copy.
+  const priv = Object.values(import.meta.glob('../../../data/private/*.ts', { eager: true, import: 'default' })) as Record<Lang, Project>[];
+  return LANGS.flatMap((lang) => [
+    ...projects(lang).map((p, i, all) => ({
       params: { lang, slug: p.slug },
-      props: { p, next: all[(i + 1) % all.length] },
+      props: { p, next: all[(i + 1) % all.length], sealed: false },
     })),
-  );
+    ...priv.map((x) => ({ params: { lang, slug: `${x[lang].slug}--sealed` }, props: { p: x[lang], next: projects(lang)[0], sealed: true } })),
+  ]);
 }
 const lang = Astro.params.lang as Lang;
-const { p, next } = Astro.props as { p: Project; next: Project };
+const { p, next, sealed } = Astro.props as { p: Project; next: Project; sealed: boolean };
 const s = t[lang];
+const fr = lang === 'fr';
 const label = s.cs.view;
-const slug = (x: string) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+const short: Record<string, string> = { 'zain-bahrain': 'zain', 'max-it-orange': 'maxit', 'maroc-telecom': 'mt', 'omniflow-cx-suite': 'omni', inscribe: 'ins' };
+const slug = (x: string) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').replace(/^/, 's-');
 const ids = p.blocks.map((b: Block) => slug(b.heading));
+// The live links take the place of one fact block (Client, Scope or Partners), so the header keeps 4 blocks.
+const swap = ['Client', 'Scope', 'Périmètre', 'Partners', 'Partenaires'];
+const hasLive = !!(p.live?.length || p.markets);
+const facts = [{ label: fr ? 'Année' : 'Year', value: p.year }, ...(hasLive ? p.meta.filter((m) => !swap.includes(m.label)) : p.meta)];
+const liveCount = p.markets ? p.markets.full.filter((m) => m.href).length : 0;
+// Tile Reveal: 7 real screens of this project, gathered from its blocks.
+const tilePool: string[] = [];
+const collect = (o: any) => {
+  if (!o || typeof o !== 'object') return;
+  if (Array.isArray(o)) { o.forEach(collect); return; }
+  for (const [k, v] of Object.entries(o)) {
+    if ((k === 'img' || k === 'result') && typeof v === 'string') tilePool.push(v);
+    else if (k === 'imgs' && Array.isArray(v)) v.forEach((x) => typeof x === 'string' && tilePool.push(x));
+    else collect(v);
+  }
+};
+collect([p.blocks, p.cover, p.hero]);
+const tileSrc = (img: string) => (M[`${img}-scr`] ? `${img}-scr` : M[img] ? img : null);
+// A light-mode screen brings its dark-mode twin when there is one (Max it's welcome screen).
+tilePool.slice().forEach((x) => { if (x.endsWith('-light') && tileSrc(x.replace(/-light$/, '-dark'))) tilePool.push(x.replace(/-light$/, '-dark')); });
+const uniq = [...new Set(tilePool.map(tileSrc).filter(Boolean) as string[])];
+// Phone screens go in phone frames; a web product with too few of them gets browser frames instead.
+const tall = (x: string) => (M[x] ? M[x][1] / M[x][0] > 1.6 : false);
+const phoneScr = uniq.filter(tall);
+// Screens of the apps before the redesign (old-…, …-old) are not the work: leave them out,
+// or, when there are too few new screens, only on the two outer frames, never in the middle.
+const isOld = (x: string) => /(^|\/)old-|-old(-|$)/.test(x) || /(^|\/)home-blue/.test(x); // home-blue: iam.ma in the old blue identity
+const phonesNew = phoneScr.filter((x) => !isOld(x));
+const websNew = uniq.filter((x) => !tall(x) && !isOld(x));
+// A product with both a web side and a mobile side (Omniflow, Maroc Telecom) mixes browser and phone frames,
+// so it doesn't read as a mobile app only. Otherwise one kind of frame.
+const tileKind = p.tiles?.length ? 'web' : phonesNew.length >= 3 && websNew.length >= 3 ? 'mix' : phoneScr.length >= 4 ? 'phone' : 'web';
+const tiles: { src: string; web: boolean; role?: string }[] = Array(tileKind === 'mix' ? 3 : 7);
+// Frame positions from left to right; the middle one (index 3) gets the project's first screen.
+const centreFirst = [3, 2, 4, 1, 5, 0, 6];
+if (tileKind === 'mix') {
+  // A clean lineup: the project's home page in a large browser, a phone on each side overlapping its edges.
+  const heroWeb = tileSrc(p.hero?.[0]?.img ?? '');
+  const main = websNew.find((x) => x === heroWeb) ?? websNew[0];
+  tiles[1] = { src: main, web: true, role: 'main' };
+  tiles[0] = { src: phonesNew[0], web: false, role: 'phone' };
+  tiles[2] = { src: phonesNew[1], web: false, role: 'phone' };
+} else {
+  const shapePool = p.tiles?.length ? (p.tiles.map(tileSrc).filter(Boolean) as string[]) : tileKind === 'phone' ? phoneScr : uniq.filter((x) => !tall(x));
+  const fresh = shapePool.filter((x) => !isOld(x));
+  const old = shapePool.filter(isOld);
+  centreFirst.forEach((pos, n) => {
+    const outer = pos === 0 || pos === 6;
+    const src = n < fresh.length ? fresh[n] : outer && old.length ? old[pos === 0 ? 0 : 1 % old.length] : fresh[n % Math.max(1, fresh.length)];
+    tiles[pos] = { src, web: tileKind === 'web' };
+  });
+}
+const linkIcon = (k: string) => (k === 'appstore' ? BRAND.apple.path : k === 'googleplay' ? BRAND.googleplay.path : '');
 ---
-<Base lang={lang} path={`work/${p.slug}/`} title={p.client} description={p.summary} ogImage={p.cover[0].img}>
-  <article class="cs">
-    <header class="wrap cs-head">
-      <a class="cs-head__back" href={`/${lang}/#work`}>{s.cs.all}</a>
-      <p class="cs-head__client">{p.client}, {p.year}</p>
-      <h1>{p.title}</h1>
-      <p class="cs-head__summary">{p.summary}</p>
-      <ul class="tags">{p.tags.map((x) => <li style="background:var(--paper)">{x}</li>)}</ul>
-      <dl class="cs-meta">
-        {p.meta.map((m) => <div><dt>{m.label}</dt><dd>{m.value}</dd></div>)}
-      </dl>
-    </header>
+<Base lang={lang} path={`work/${p.slug}/`} title={p.name} description={p.summary} ogImage={sealed ? undefined : `3d/cover-${short[p.slug]}-en`} noindex={sealed}>
+  <article class="cs" data-p={short[p.slug]}>
+    <section class="tr" data-tr data-kind={tileKind}>
+      <div class="tr__pin">
+        <div class="tr__phones" aria-hidden="true">
+          {tiles.map((t, i) => (
+            <span class:list={['tr__ph', t.web && 'tr__ph--web']} style={`--i:${i - (tiles.length >> 1)}`} data-role={t.role}>
+              {!t.web
+                ? <span class="phone"><span class="phone__screen"><img src={`/img/${t.src}.webp`} alt="" loading="lazy" decoding="async" /></span></span>
+                : <span class="browser"><span class="browser__bar"><i></i><i></i><i></i></span><span class="tr__web"><img src={`/img/${t.src}.webp`} alt="" loading="lazy" decoding="async" /></span></span>}
+            </span>
+          ))}
+        </div>
+        <header class="wrap cs-head tr__full">
+          <a class="cs-back tr__back" href={`/${lang}/`}><Icon name="arrow-left" />{s.cs.all}</a>
+          <div class="tr__id">
+            {p.logo
+              ? <img class="cs-logo" src={`/img/logos/${p.logo}.svg`} alt="" />
+              : <img class="cs-icon" src={`/img/logos/${p.icon}.svg`} width="72" height="72" alt="" />}
+            <h1 class="cs-title">{p.name}</h1>
+            <p class="cs-co"><span>{p.company}</span><span aria-hidden="true">·</span><span>{p.kind}</span></p>
+          </div>
 
-    <div class="wrap cs-hero">
-      <Mosaic shots={p.hero} eager label={label} captions={false} />
-    </div>
+          <p class="cs-sum tr__more">{p.summary}</p>
 
-    <section class="wrap" aria-labelledby="stats-title">
-      <h2 id="stats-title" class="vh">{s.cs.stats}</h2>
-      <ul class="cs-stats">
-        {p.stats.map((st) => <li><strong>{st.value}</strong><span>{st.label}</span></li>)}
-      </ul>
+          <dl class="cs-facts tr__more">
+            {facts.map((m) => <div><dt>{m.label}</dt><dd>{m.value}</dd></div>)}
+            {hasLive && (
+              <div class="cs-live">
+                <dt>{fr ? 'En ligne' : 'Live'}</dt>
+                <dd>
+                  {p.live?.length ? (
+                    <ul class="flk">
+                      {p.live.map((l) => (
+                        <li><a href={l.href} target="_blank" rel="noopener">
+                          {l.kind === 'web' ? <Icon name="globe" /> : <svg class="flk__brand" viewBox="0 0 24 24" aria-hidden="true"><path d={linkIcon(l.kind)} /></svg>}
+                          <span>{l.label}</span><Icon name="arrow-up-right" class="ico flk__go" /><span class="vh"> ({fr ? 'nouvel onglet' : 'opens in a new tab'})</span>
+                        </a></li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  {p.markets && (
+                    <details class="mkx">
+                      <summary>
+                        <svg class="flk__brand" viewBox="0 0 24 24" aria-hidden="true"><path d={BRAND.apple.path} /></svg>
+                        <span>{fr ? `App Store, ${liveCount} pays` : `App Store, ${liveCount} countries`}</span>
+                        <Icon name="chevron-down" class="ico mkx__chev" />
+                      </summary>
+                      <ul class="mkx__list">
+                        {p.markets.full.map((m) => (
+                          <li>{m.href ? (
+                            <a href={m.href} target="_blank" rel="noopener"><img src={`/img/flags/${m.code}.svg`} alt="" width="20" height="20" /><span>{m.name}</span><Icon name="arrow-up-right" class="ico flk__go" /><span class="vh"> ({fr ? 'App Store, nouvel onglet' : 'App Store, opens in a new tab'})</span></a>
+                          ) : (
+                            <span class="mkx__off"><img src={`/img/flags/${m.code}.svg`} alt="" width="20" height="20" /><span>{m.name}</span></span>
+                          )}</li>
+                        ))}
+                        {p.markets.partial.map((m) => (
+                          <li><span class="mkx__off"><img src={`/img/flags/${m.code}.svg`} alt="" width="20" height="20" /><span>{m.name}</span><em>{p.markets!.partialLabel}</em></span></li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                </dd>
+              </div>
+            )}
+          </dl>
+        </header>
+        <span class="tr__cue" aria-hidden="true"><Icon name="arrow-down" /></span>
+      </div>
     </section>
 
+
     <div class="wrap cs-body">
-      <nav class="toc" aria-label={s.cs.contents}>
-        <p>{s.cs.contents}</p>
-        <ul>{p.blocks.map((b, i) => <li><a href={`#${ids[i]}`}>{b.heading}</a></li>)}</ul>
+      <nav class="toc" aria-label={s.cs.contents} data-toc>
+        <ul>{p.blocks.map((b, i) => <li><a href={`#${ids[i]}`}>{b.navImg ? <Fragment set:html={glyph(b.navImg)} /> : b.iconImg ? <img class="ico ico--img" src={`/img/logos/${b.iconImg}.svg`} alt="" /> : <Icon name={b.icon} />}<span>{b.heading}</span></a></li>)}</ul>
+        <span class="toc__pill" aria-hidden="true"></span>
       </nav>
 
       <div class="cs-content">
         {p.blocks.map((b, bi) => {
           const id = ids[bi];
-          if (b.type === 'split') return (
-            <section class="sec" id={id} aria-labelledby={`${id}-h`}>
-              <h2 id={`${id}-h`} class="h2">{b.heading}</h2>
-              {b.paras?.map((x) => <p>{x}</p>)}
-              {b.points && <dl class="points points--grid">{b.points.map((pt) => <div><dt>{pt.title}</dt><dd>{pt.text}</dd></div>)}</dl>}
-              <Mosaic shots={b.shots} label={label} />
-            </section>
-          );
-          if (b.type === 'list') return (
-            <section class="sec" id={id} aria-labelledby={`${id}-h`}>
-              <h2 id={`${id}-h`} class="h2">{b.heading}</h2>
-              {b.intro && <p class="lead">{b.intro}</p>}
-              <dl class="points points--grid">{b.points.map((pt) => <div><dt>{pt.title}</dt><dd>{pt.text}</dd></div>)}</dl>
-            </section>
-          );
-          if (b.type === 'decisions') return (
-            <section class="sec" id={id} aria-labelledby={`${id}-h`}>
-              <h2 id={`${id}-h`} class="h2">{b.heading}</h2>
-              <div class="decs">
-                {b.items.map((d) => (
-                  <div class="dec">
-                    <div class="dec__text">
-                      <h3 class="h3">{d.title}</h3>
-                      {d.paras?.map((x) => <p>{x}</p>)}
-                      {d.bullets && <ul class="bullets">{d.bullets.map((x) => <li>{x}</li>)}</ul>}
-                    </div>
-                    {d.live === 'segments' && (
-                      <div class="live">
-                        <div class="live__ctl">
-                          <fieldset class="seg">
-                            <legend>{s.cs.live}</legend>
-                            <div class="seg__opts">
-                              {zainModes.map((m, i) => (
-                                <label><input type="radio" name="segment" value={m.id} checked={i === 0} /><span>{m.name}</span></label>
-                              ))}
+          return (
+            <section class:list={['sec', `sec--${b.type}`]} id={id} aria-labelledby={`${id}-h`}>
+              <h2 class="sec__h" id={`${id}-h`}>{b.iconImg ? <img class="sec__img" src={`/img/logos/${b.iconImg}.svg`} alt="" /> : <Icon name={b.icon} class="ico sec__ico" />}<span>{b.heading}</span></h2>
+              {b.lead && <p class="sec__lead" data-words={b.type === 'result' ? '' : undefined}>{b.lead}</p>}
+              {b.paras?.map((x) => <p class="sec__p">{x}</p>)}
+              {b.map && p.markets && b.points && (
+                <SignalMap markets={p.markets} lang={lang}>
+                  <ul class="facts mapx__facts">
+                    {b.points.map((pt) => (
+                      <li class="fact">
+                        {pt.icon && <span class="fact__ico"><Icon name={pt.icon} /></span>}
+                        <h3>{pt.title}</h3>
+                        <p>{pt.text}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </SignalMap>
+              )}
+
+              {b.type === 'text' && b.points && !(b.map && p.markets) && b.story?.kind !== 'brands' && (
+                <ul class="facts">
+                  {b.points.map((pt) => (
+                    <li class="fact">
+                      {pt.icon && <span class="fact__ico"><Icon name={pt.icon} /></span>}
+                      <h3>{pt.title}</h3>
+                      <p>{pt.text}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {b.story && <Story story={b.story} lang={lang} points={b.type === 'text' && b.story.kind === 'brands' ? b.points : undefined} />}
+              {b.system && <System kind={b.system} lang={lang} />}
+              {b.visual && <figure class="vis"><img src={`/img/${b.visual.img}.webp`} width={M[b.visual.img]?.[0]} height={M[b.visual.img]?.[1]} alt={b.visual.alt} loading="lazy" decoding="async" /></figure>}
+              {(b.type === 'text' || b.type === 'screens') && b.shots?.length ? <Showcase shots={b.shots} label={label} /> : null}
+
+              {b.type === 'decisions' && (
+                <div class:list={['decs', b.layout === 'bento' && 'decs--bento']}>
+                  {b.items.map((d, di) => {
+                    const phones = !!d.shots?.length && d.shots.every((x) => x.kind === 'phone');
+                    const media = d.live === 'segments' || d.story || d.shots?.length;
+                    return (
+                      <article class:list={['dec', media && 'dec--media', d.story && 'dec--story', phones && 'dec--phones', d.story?.kind === 'cut' && 'dec--side', d.mini && 'dec--mini', b.layout === 'bento' && !d.mini && d.shots?.length && 'dec--wide', b.layout === 'bento' && !d.mini && di % 2 === 1 && 'dec--flip']}>
+                        <div class="dec__text">
+                          <h3>{d.title}</h3>
+                          {d.paras?.map((x) => <p>{x}</p>)}
+                          {d.bullets && <ul class="bullets">{d.bullets.map((x) => <li><Icon name="check" />{x}</li>)}</ul>}
+                        </div>
+                        {d.live === 'segments' && (
+                          <div class="live">
+                            <div class="live__phone">
+                              {zainModes.map((m) => <img data-mode={m.id} src={`/img/${m.img}-scr.webp`} width="720" height="1621" loading="lazy" alt={`${p.company}, ${m.name}`} />)}
                             </div>
-                          </fieldset>
-                          <div aria-live="polite">
-                            <p class="tokens__title">{s.cs.tokens}</p>
-                            {zainModes.map((m) => (
-                              <dl class="tokens__set" data-mode={m.id}>
-                                <div><dt>Schemes/Primary</dt><dd><i style={`background:${m.primary}`}></i>{m.primary}</dd></div>
-                                <div><dt>Schemes/Tertiary</dt><dd><i style={`background:${m.tertiary}`}></i>{m.tertiary}</dd></div>
-                                <div><dt>Schemes/Primary Container</dt><dd><i style={`background:${m.container}`}></i>{m.container}</dd></div>
-                                <div><dt>Strings/Master Swirl</dt><dd>{m.swirl}</dd></div>
-                              </dl>
-                            ))}
+                            <div class="live__ctl">
+                              <fieldset class="seg">
+                                <legend>{s.cs.live}</legend>
+                                <div class="seg__opts">
+                                  {zainModes.map((m, i) => <label><input type="radio" name="segment" value={m.id} checked={i === 0} /><span>{m.name}</span></label>)}
+                                </div>
+                              </fieldset>
+                              <div aria-live="polite">
+                                <p class="tokens__title">{s.cs.tokens}</p>
+                                {zainModes.map((m) => (
+                                  <dl class="tokens__set" data-mode={m.id}>
+                                    <div><dt>Primary</dt><dd><i style={`background:${m.primary}`}></i>{m.primary}</dd></div>
+                                    <div><dt>Tertiary</dt><dd><i style={`background:${m.tertiary}`}></i>{m.tertiary}</dd></div>
+                                    <div><dt>Primary container</dt><dd><i style={`background:${m.container}`}></i>{m.container}</dd></div>
+                                    <div><dt>{fr ? 'Motif d’en-tête' : 'Header artwork'}</dt><dd>{m.swirl === 'VIP' ? 'High-end' : m.swirl}</dd></div>
+                                  </dl>
+                                ))}
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                        <div class="live__phone">
-                          {zainModes.map((m) => <img data-mode={m.id} src={`/img/${m.img}.webp`} width="720" height="1560" loading="lazy" alt={`${p.client}, ${m.name}`} />)}
-                        </div>
-                      </div>
-                    )}
-                    {d.shots?.length ? <Mosaic shots={d.shots} label={label} /> : null}
-                  </div>
-                ))}
-              </div>
-            </section>
-          );
-          if (b.type === 'row' || b.type === 'wide') return (
-            <section class="sec" id={id} aria-labelledby={`${id}-h`}>
-              <h2 id={`${id}-h`} class="h2">{b.heading}</h2>
-              {b.type === 'row' && b.intro && <p class="lead">{b.intro}</p>}
-              {b.type === 'wide' && b.paras?.map((x) => <p>{x}</p>)}
-              {b.shots.length > 4 && b.shots.every((x) => x.kind === 'phone')
-                ? [<Mosaic shots={b.shots.slice(0, 4)} label={label} />, <Mosaic shots={b.shots.slice(4)} label={label} />]
-                : b.shots.every((x) => x.kind === 'phone') || b.shots.length <= 2
-                  ? <Mosaic shots={b.shots} label={label} />
-                  : b.shots.map((sh) => <Mosaic shots={[sh]} label={label} />)}
-            </section>
-          );
-          if (b.type === 'close') return (
-            <section class="sec close" id={id} aria-labelledby={`${id}-h`}>
-              <h2 id={`${id}-h`} class="h2">{b.heading}</h2>
-              <ul class="bullets">{b.points.map((x) => <li>{x}</li>)}</ul>
-              {b.reflection && (
-                <div>
-                  <p class="close__label">{s.cs.reflection}</p>
-                  <p class="close__quote">{b.reflection}</p>
+                        )}
+                        {d.mini && <Mini kind={d.mini} lang={lang} />}
+                        {d.story && <Story story={d.story} lang={lang} />}
+                        {!d.live && !d.story && d.shots?.length ? <Showcase shots={d.shots} label={label} half={phones} /> : null}
+                      </article>
+                    );
+                  })}
                 </div>
               )}
-              {b.links && <p class="close__links">{b.links.map((l) => <a class="btn btn--ink" href={l.href} target="_blank" rel="noopener">{l.label}</a>)}</p>}
+
+              {b.type === 'result' && (
+                <div class="res">
+                  <ul class="res__items">
+                    {b.items.map((it) => <li class="res__item">{it.icon && <span class="res__ico" aria-hidden="true"><Icon name={it.icon} /></span>}<h3>{it.title}</h3><p>{it.text}</p></li>)}
+                  </ul>
+                  {b.reflection && (
+                    <figure class="learn">
+                      <figcaption class="learn__label"><Icon name="lightbulb" />{s.cs.reflection}</figcaption>
+                      <blockquote class="learn__text"><p data-words>{b.reflection}</p></blockquote>
+                    </figure>
+                  )}
+                </div>
+              )}
             </section>
           );
-          return null;
         })}
       </div>
     </div>
 
-    <nav class="next" aria-label={s.cs.next}>
-      <a class="wrap" href={`/${lang}/work/${next.slug}/`}>
-        <span class="next__label">{s.cs.next}</span>
-        <span class="next__client">{next.client}</span>
-        <span class="next__title">{next.title}</span>
-      </a>
-    </nav>
   </article>
 
+  <script>import '../../../scripts/case.ts';</script>
   <script>
-    // Mark the section in view in the contents list.
+    // Mark the section in view in the contents list: the last section whose top has passed a line at 35%
+    // of the screen. Worked out from positions on every scroll, so it is right in both directions.
     const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
-    if (links.length) {
-      const io = new IntersectionObserver((es) => {
-        es.forEach((e) => {
-          if (!e.isIntersecting) return;
-          links.forEach((l) => l.setAttribute('aria-current', String(l.hash === `#${e.target.id}`)));
-        });
-      }, { rootMargin: '-30% 0px -60% 0px' });
-      links.forEach((l) => { const el = document.querySelector(l.hash); if (el) io.observe(el); });
+    const secs = links.map((l) => document.querySelector<HTMLElement>(l.hash)).filter(Boolean) as HTMLElement[];
+    if (secs.length) {
+      let cur = '', spyQueued = false;
+      const spy = () => {
+        spyQueued = false;
+        const line = innerHeight * 0.35;
+        let on = '';
+        for (const el of secs) if (el.getBoundingClientRect().top <= line) on = el.id;
+        // At the very bottom, the last section is the one being read.
+        if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) on = secs[secs.length - 1].id;
+        if (on === cur) return;
+        cur = on;
+        links.forEach((l) => l.setAttribute('aria-current', String(!!on && l.hash === `#${on}`)));
+      };
+      const askSpy = () => { if (!spyQueued) { spyQueued = true; requestAnimationFrame(spy); } };
+      addEventListener('scroll', askSpy, { passive: true });
+      addEventListener('resize', askSpy);
+      spy();
+    }
+    // Sections and cards settle in once, as they enter.
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!still) {
+      // Reveal anything whose top has reached the lower part of the screen, including sections jumped over.
+      const items = [...document.querySelectorAll<HTMLElement>('.fact, .dec, .res__items li, .sys__panel, .learn')];
+      items.forEach((el) => el.classList.add('will'));
+      let queued = false;
+      const reveal = () => {
+        queued = false;
+        const limit = innerHeight * 0.92;
+        for (const el of items) if (!el.classList.contains('seen') && el.getBoundingClientRect().top < limit) el.classList.add('seen');
+      };
+      const ask = () => { if (!queued) { queued = true; requestAnimationFrame(reveal); } };
+      addEventListener('scroll', ask, { passive: true });
+      addEventListener('resize', ask);
+      reveal();
     }
   </script>
 </Base>

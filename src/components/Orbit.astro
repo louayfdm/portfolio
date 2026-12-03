@@ -1,0 +1,50 @@
+---
+// How the work is filed (round 21): the information architecture of a client workspace, as a map.
+// The workspace sits in the middle; what it holds orbits around it. Hover or focus a part to read it;
+// the instructions keep flowing into the conversations. Brand colours: plum field, coral hub.
+import Icon from './Icon.astro';
+interface Part { key: string; icon: string; title: string; meta: string; text: string }
+interface Props { hub: { title: string; sub: string }; parts: Part[]; flow: string; others: { label: string; items: string[] }; hint: string }
+const { hub, parts, flow, others, hint } = Astro.props;
+// Places on the map, in a 1000 × 600 frame: top, top left, top right, bottom left, bottom right.
+const spots = [[500, 86], [150, 200], [850, 200], [210, 500], [790, 500]];
+const H = [500, 300];
+---
+<div class="wsm" data-orbit>
+  <div class="wsm__map">
+    <svg class="wsm__svg" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wsmLine" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#E8604F" />
+          <stop offset="1" stop-color="#F6A28F" />
+        </linearGradient>
+      </defs>
+      {parts.map((p, i) => (
+        <g class="wsm__link" data-k={p.key} style={`--i:${i}`}>
+          <path class="wsm__base" pathLength="1" d={`M${H[0]} ${H[1]} L${spots[i][0]} ${spots[i][1]}`} />
+          <path class="wsm__dash" d={`M${spots[i][0]} ${spots[i][1]} L${H[0]} ${H[1]}`} />
+        </g>
+      ))}
+      <path class="wsm__flow" d="M180 158 C 230 40, 380 30, 438 74" />
+    </svg>
+    <span class="wsm__ring wsm__ring--a" aria-hidden="true"></span>
+    <span class="wsm__ring wsm__ring--b" aria-hidden="true"></span>
+    <div class="wsm__hub" style={`left:${H[0] / 10}%;top:${H[1] / 6}%`}>
+      <span class="wsm__hubico"><Icon name="building-2" /></span>
+      <b>{hub.title}</b>
+      <span>{hub.sub}</span>
+    </div>
+    <p class="wsm__flowlabel" aria-hidden="true"><Icon name="sparkles" />{flow}</p>
+    {parts.map((p, i) => (
+      <button class="wsm__part" type="button" data-k={p.key} style={`left:${spots[i][0] / 10}%;top:${spots[i][1] / 6}%;--i:${i}`} aria-describedby={`wsm-${p.key}`}>
+        <span class="wsm__ico"><Icon name={p.icon} /></span>
+        <span class="wsm__txt"><b>{p.title}</b><small>{p.meta}</small></span>
+        <span class="wsm__tip" id={`wsm-${p.key}`} role="tooltip">{p.text}</span>
+      </button>
+    ))}
+  </div>
+  <div class="wsm__foot">
+    <p class="wsm__hint"><Icon name="mouse-pointer-click" />{hint}</p>
+    <p class="wsm__others"><span>{others.label}</span>{others.items.map((o) => <em>{o}</em>)}</p>
+  </div>
+</div>

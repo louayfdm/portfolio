@@ -1,0 +1,31 @@
+---
+// A long landing page read inside a browser window (round 14, written from scratch). While the block is pinned,
+// the page scroll moves the landing page inside the window, and the chapter it has reached opens on the left.
+// A click on a chapter goes there. Without room to pin it, the window scrolls on its own.
+interface Ch { y: number; title: string; text: string }
+interface Props { img: string; h: number; w?: number; chapters: Ch[]; label: string; alt: string }
+const { img, h, w = 1440, chapters, label, alt } = Astro.props;
+---
+<div class="pg" data-pg data-h={h} data-w={w} style={`--n:${chapters.length}`}>
+  <figure class="pg__card">
+    <ol class="pg__list" aria-label={label}>
+      {chapters.map((c, i) => (
+        <li class:list={['pg__ch', i === 0 && 'is-on']} data-y={c.y}>
+          <button type="button" class="pg__btn" aria-current={i === 0 ? 'step' : 'false'}>
+            <span class="pg__n" aria-hidden="true"></span>
+            <strong>{c.title}</strong>
+          </button>
+          <p class="pg__txt">{c.text}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="pg__stage">
+      <div class="browser pg__browser">
+        <div class="browser__bar"><i></i><i></i><i></i></div>
+        <div class="pg__win" tabindex="0" aria-label={alt}>
+          <img class="pg__img" src={`/img/${img}.webp`} width={w} height={h} alt={alt} loading="lazy" decoding="async" />
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>

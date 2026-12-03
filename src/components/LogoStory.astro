@@ -1,0 +1,286 @@
+---
+// The mark on the t-shirt opens its story, in place of the photo.
+// The visitor scrolls inside the tile: لؤي in Arabic, the same letters on a square grid, then the mark.
+// Name to letters is a point-to-point morph; letters to mark is the Figma motion (Portfolio-Assets 110:2).
+import Icon from './Icon.astro';
+interface Props { lang: 'en' | 'fr' }
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const t = fr
+  ? { hint: 'L’histoire du logo', title: 'Le logo vient de mon prénom', lead: 'لؤي, c’est Louay en arabe. Posées sur une grille carrée stricte, les lettres s’emboîtent en un seul signe géométrique.', steps: ['Mon prénom en arabe', 'Les mêmes lettres sur une grille carrée', 'Le logo'], scroll: 'Faites défiler', close: 'Fermer', prev: 'Étape précédente', next: 'Étape suivante', step: 'Étape' }
+  : { hint: 'The story of this mark', title: 'The mark comes from my name', lead: 'لؤي is Louay in Arabic. Built on a strict square grid, the letterforms lock together into a single geometric mark.', steps: ['My first name in Arabic', 'The same letters on a square grid', 'The mark'], scroll: 'Scroll', close: 'Close', prev: 'Previous step', next: 'Next step', step: 'Step' };
+// لؤي as drawn by Louay (102 × 83), in 4 parts: لو (with the loop), ي, its 2 dots, the hamza.
+const arabic: [string, string][] = [
+  ['p1', 'M101.213 51.0713H80.9248C80.4555 52.8206 79.7521 54.5492 78.8135 56.2559C77.9175 57.9625 76.7436 59.5406 75.293 60.9912C73.885 62.4418 72.1999 63.5939 70.2373 64.4473C68.3173 65.3433 66.0984 65.792 63.5811 65.792C61.4905 65.792 59.3149 65.4284 57.0537 64.7031C54.7924 64.0205 52.6586 62.8049 50.6533 61.0557L53.5977 55.168C54.9627 55.5945 56.3492 55.9354 57.7568 56.1914C59.2075 56.4901 60.5735 56.6396 61.8535 56.6396C64.4987 56.6396 66.696 56.1275 68.4453 55.1035C70.2373 54.1222 71.5815 52.7779 72.4775 51.0713H68.7012C66.0133 51.0713 63.7308 50.8157 61.8535 50.3037C60.0191 49.7491 58.5042 48.9812 57.3096 48C56.1577 47.0188 55.3255 45.8664 54.8135 44.5439C54.3015 43.2213 54.0449 41.7701 54.0449 40.1914C54.0449 37.8448 54.4075 35.6901 55.1328 33.7275C55.9008 31.7649 56.9043 30.0581 58.1416 28.6074C59.4216 27.1569 60.8719 26.0473 62.4932 25.2793C64.1572 24.4686 65.8857 24.0635 67.6777 24.0635C70.3227 24.0636 72.5838 24.7036 74.4609 25.9834C76.3382 27.2207 77.8529 28.9702 79.0049 31.2314C80.1568 33.45 80.9464 36.01 81.373 38.9111C81.4584 39.3804 81.5436 39.8927 81.6289 40.4473C81.7142 41.0019 81.7568 41.5784 81.7568 42.1758H92.125V3.71191H101.213V51.0713ZM67.1016 32.8955C66.2483 32.8955 65.4586 33.1512 64.7334 33.6631C64.0507 34.1751 63.4742 34.8794 63.0049 35.7754C62.5783 36.6286 62.3653 37.5887 62.3652 38.6553C62.3652 39.3379 62.5356 39.9571 62.877 40.5117C63.2609 41.0237 63.901 41.4289 64.7969 41.7275C65.6928 42.0262 66.9303 42.1758 68.5088 42.1758H73.501C73.4583 41.8344 73.4157 41.4927 73.373 41.1514C73.3304 40.8101 73.267 40.49 73.1816 40.1914C72.9256 38.7834 72.4987 37.5244 71.9014 36.415C71.3041 35.3059 70.5997 34.4527 69.7891 33.8555C68.9785 33.2156 68.0827 32.8956 67.1016 32.8955Z'],
+  ['p2', 'M37.6318 21.376C38.9972 21.376 40.3206 21.5038 41.6006 21.7598C42.923 22.0157 44.1815 22.3784 45.376 22.8477C46.5706 23.317 47.6376 23.8926 48.5762 24.5752L44.4805 32C43.4992 31.4027 42.4539 30.9539 41.3447 30.6553C40.2354 30.3566 38.9972 30.207 37.6318 30.207C35.5842 30.2071 34.0057 30.6768 32.8965 31.6152C31.7873 32.5111 31.2326 33.5139 31.2324 34.623C31.2324 35.3484 31.4672 36.0319 31.9365 36.6719C32.4486 37.2691 33.3017 37.9093 34.4961 38.5918C35.7334 39.2318 37.3976 40.0213 39.4883 40.96C41.3228 41.7706 42.7306 42.5384 43.7119 43.2637C44.6931 43.9463 45.3757 44.7142 45.7598 45.5674C46.1864 46.4207 46.4004 47.4024 46.4004 48.5117C46.4004 49.749 46.1656 51.1142 45.6963 52.6074C45.227 54.1434 44.4375 55.6798 43.3281 57.2158C42.2188 58.7517 40.7041 60.1595 38.7842 61.4395C36.9069 62.7621 34.5175 63.8072 31.6162 64.5752C28.7576 65.3858 25.3231 65.792 21.3125 65.792C18.1126 65.792 15.211 65.4502 12.6084 64.7676C10.0058 64.1276 7.7442 63.1251 5.82422 61.7598C3.94689 60.4371 2.49666 58.7085 1.47266 56.5752C0.491355 54.4846 0 51.9674 0 49.0234C7.56039e-06 47.4448 0.234776 45.5032 0.704102 43.1992C1.17343 40.8953 1.92039 38.5702 2.94434 36.2236L10.752 38.6553C10.1547 40.2765 9.70687 41.7913 9.4082 43.1992C9.1522 44.5646 9.02441 45.8662 9.02441 47.1035C9.02441 48.6822 9.27999 50.069 9.79199 51.2637C10.3466 52.5009 11.1788 53.5461 12.2881 54.3994C13.4401 55.2527 14.8487 55.8719 16.5127 56.2559C18.2192 56.6824 20.2029 56.8955 22.4639 56.8955C25.2797 56.8955 27.6692 56.7033 29.6318 56.3193C31.5945 55.9353 33.1735 55.4232 34.3682 54.7832C35.6055 54.1432 36.502 53.4825 37.0566 52.7998C37.6538 52.1173 37.952 51.5197 37.9521 51.0078C37.9521 50.6239 37.7389 50.2185 37.3125 49.792C36.9285 49.3653 36.1598 48.8532 35.0078 48.2559C33.8559 47.6159 32.1497 46.7836 29.8887 45.7598C28.2248 44.9918 26.7952 44.1596 25.6006 43.2637C24.4059 42.3677 23.4886 41.3434 22.8486 40.1914C22.2086 38.9967 21.8887 37.6525 21.8887 36.1592C21.8887 33.1727 22.5495 30.591 23.8721 28.415C25.2374 26.1965 27.0939 24.4687 29.4404 23.2314C31.8296 21.9942 34.5601 21.376 37.6318 21.376Z'],
+  ['p3', 'M21.2383 75.6963L21.2617 76.626L15.8721 82.4316L9.66406 76.1592L15.4883 69.8877ZM32.96 76.1592L27.0078 82.4316L21.2617 76.626L21.2383 75.6963L26.752 69.8877Z'],
+  ['p4', 'M68.957 0C69.6397 0 70.3014 0.0634053 70.9414 0.191406C71.5812 0.31937 72.1997 0.489881 72.7969 0.703125C73.3941 0.873775 73.949 1.08778 74.4609 1.34375L72.2852 6.46387C71.8158 6.20787 71.3463 6.03651 70.877 5.95117C70.4079 5.82328 69.9388 5.75981 69.4697 5.75977C68.6164 5.75977 67.9547 5.95194 67.4854 6.33594C67.0589 6.71983 66.8458 7.18871 66.8457 7.74316C66.8457 8.12701 66.9519 8.48984 67.165 8.83105C67.3784 9.12972 67.7627 9.38627 68.3174 9.59961C68.9147 9.77023 69.7252 9.85546 70.749 9.85547H75.1016V15.6152H59.6133V9.85547H61.6611C61.4478 9.51416 61.2556 9.10893 61.085 8.63965C60.957 8.12765 60.8936 7.59373 60.8936 7.03906C60.8937 4.90615 61.6399 3.19979 63.1328 1.91992C64.6261 0.639959 66.5678 3.81475e-05 68.957 0Z'],
+];
+// The mark's outline, drawn over the print on the t-shirt.
+const marks = [
+  'M12 28H14V0H40V26H28V12H26V40H0V0H12V28Z', 'M40 40H28V28H40V40Z', 'M54 40H42V28H54V40Z',
+  'M68 40H56V26H42V0H68V40ZM54 14H56V12H54V14Z', 'M96 40H70V12H82V28H84V0H96V40Z', 'M82 4H80V6H82V10H70V0H82V4Z',
+];
+---
+<button class="photo__mark" type="button" aria-expanded="false" aria-controls="mark-story">
+  <svg class="photo__line" viewBox="0 0 96 40" preserveAspectRatio="none" aria-hidden="true">
+    {marks.map((d, i) => <path class="photo__edge" d={d} pathLength="1" vector-effect="non-scaling-stroke" />)}
+    {marks.map((d, i) => <path class="photo__shine" style={`--i:${i}`} d={d} pathLength="1" vector-effect="non-scaling-stroke" />)}
+  </svg>
+  <span class="photo__hint"><Icon name="pointer" />{t.hint}</span>
+</button>
+
+<div class="mark" id="mark-story" role="region" aria-labelledby="mark-title" data-step="0" hidden>
+  <div class="mark__top">
+    <h3 class="mark__title" id="mark-title" tabindex="-1">{t.title}</h3>
+    <button class="mark__close" type="button" data-close aria-label={t.close}><Icon name="x" /></button>
+  </div>
+  <p class="vh">{t.lead}</p>
+
+  <div class="mark__view" aria-hidden="true">
+    <svg class="mark__art" viewBox="176 76 608 456">
+      <g class="mark__morph">
+        {arabic.map(([k, d]) => <path data-k={k} data-src={d} d={d} transform="translate(222 90) scale(5.0981)" />)}
+      </g>
+      <g class="mark__pieces">
+        <path data-p="primary" d="M294 351H306V183H462V339H390V255H378V423H222V183H294Z" />
+        <rect data-p="dot1" x="222" y="435" width="72" height="72" />
+        <rect data-p="dot2" x="306" y="435" width="72" height="72" />
+        <path data-p="central" fill-rule="evenodd" d="M642 423H570V339H486V183H642ZM558 267H570V255H558Z" />
+        <path data-p="upper" d="M558 135H546V147H558V171H486V111H558Z" />
+        <rect data-p="right" x="666" y="93" width="72" height="246" />
+        <rect data-p="left" x="582" y="267" width="72" height="72" />
+        <rect data-p="base" x="582" y="267" width="156" height="72" />
+      </g>
+    </svg>
+    <div class="mark__caps">
+      {t.steps.map((c, i) => <p class="mark__cap" data-c={i}><span class="mark__n">{i + 1}/3</span><span>{c}</span></p>)}
+    </div>
+  </div>
+  <div class="mark__nav">
+    <button class="mark__btn" type="button" data-prev aria-label={t.prev}><Icon name="chevron-left" /></button>
+    {t.steps.map((c, i) => <button class="mark__dot" type="button" data-go={i} aria-label={`${t.step} ${i + 1}: ${c}`}><i></i></button>)}
+    <button class="mark__btn" type="button" data-next aria-label={t.next}><Icon name="chevron-right" /></button>
+  </div>
+
+  <div class="mark__scroll" tabindex="0" aria-label={t.title}>
+    {t.steps.map((c, i) => <section class="mark__step" data-s={i}><span class="vh">{c}</span></section>)}
+  </div>
+</div>
+
+<script>
+  const tile = document.querySelector<HTMLElement>('.tile--photo');
+  const hot = document.querySelector<HTMLButtonElement>('.photo__mark');
+  const panel = document.getElementById('mark-story');
+  if (tile && hot && panel) {
+    const img = tile.querySelector('img')!;
+    const scroller = panel.querySelector<HTMLElement>('.mark__scroll')!;
+    // Hotspot on the print: the mark sits at x 410..643, y 655..749 in the 998 × 1500 photo (cover, anchored at the top).
+    const M = { x: 410, y: 655, w: 233, h: 94, pad: 14 };
+    const place = () => {
+      const w = img.clientWidth, h = img.clientHeight;
+      if (!w || !h) return;
+      const s = Math.max(w / 998, h / 1500);
+      const dx = (w - 998 * s) / 2;
+      hot.style.left = `${dx + (M.x - M.pad) * s}px`;
+      hot.style.top = `${(M.y - M.pad) * s}px`;
+      hot.style.width = `${(M.w + 2 * M.pad) * s}px`;
+      hot.style.height = `${(M.h + 2 * M.pad) * s}px`;
+    };
+    new ResizeObserver(place).observe(tile);
+    place();
+
+    // ---- The story is one timeline, P from 0 to 2 ----
+    // 0 → 1: the Arabic name morphs into the square letters. Every contour is sampled into the same number of
+    //        points as its square target, so the same points travel the whole way: curves straighten, strokes
+    //        thicken or stretch, nothing fades or swaps.
+    // 1 → 2: the square letters move into the mark with the Figma motion (Portfolio-Assets 110:2): same pieces,
+    //        same tracks, same easing. At P = 1 both drawings are identical, so the hand-over is invisible.
+    const NS = 'http://www.w3.org/2000/svg';
+    const S = 5.0981, X0 = 222, Y0 = 90;
+    const T: Record<string, number[][][]> = {
+      p1: [[[486, 183], [642, 183], [642, 267], [666, 267], [666, 93], [738, 93], [738, 339], [642, 339], [642, 423], [570, 423], [570, 339], [486, 339]], [[558, 255], [558, 267], [570, 267], [570, 255]]],
+      p2: [[[294, 351], [306, 351], [306, 183], [462, 183], [462, 339], [390, 339], [390, 255], [378, 255], [378, 423], [222, 423], [222, 183], [294, 183]]],
+      p3: [[[222, 435], [294, 435], [294, 507], [222, 507]], [[306, 435], [378, 435], [378, 507], [306, 507]]],
+      p4: [[[558, 135], [546, 135], [546, 147], [558, 147], [558, 171], [486, 171], [486, 111], [558, 111]]],
+    };
+    const N: Record<string, number[]> = { p1: [400, 90], p2: [400], p3: [80, 80], p4: [140] };
+    type Pt = [number, number];
+    const area = (pts: Pt[]) => pts.reduce((a, [x1, y1], i) => { const [x2, y2] = pts[(i + 1) % pts.length]; return a + x1 * y2 - x2 * y1; }, 0);
+    const sampleSrc = (svg: SVGSVGElement, d: string, n: number): Pt[] => {
+      const el = document.createElementNS(NS, 'path'); el.setAttribute('d', d); svg.appendChild(el);
+      const L = el.getTotalLength(), out: Pt[] = [];
+      for (let i = 0; i < n; i++) { const q = el.getPointAtLength((L * i) / n); out.push([X0 + q.x * S, Y0 + q.y * S]); }
+      el.remove(); return out;
+    };
+    const sampleDst = (poly: number[][], n: number): Pt[] => {
+      const lens = poly.map((a, i) => { const b = poly[(i + 1) % poly.length]; return Math.hypot(b[0] - a[0], b[1] - a[1]); });
+      const per = lens.reduce((x, y) => x + y, 0);
+      const k = lens.map((l) => Math.max(1, Math.round((n * l) / per)));
+      let diff = n - k.reduce((x, y) => x + y, 0);
+      while (diff !== 0) { const i = k.indexOf(Math.max(...k)); k[i] += Math.sign(diff); diff -= Math.sign(diff); }
+      const out: Pt[] = [];
+      poly.forEach((a, i) => { const b = poly[(i + 1) % poly.length]; for (let j = 0; j < k[i]; j++) { const u = j / k[i]; out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); } });
+      return out;
+    };
+    // Same direction, then the rotation that keeps every point closest to its target.
+    const align = (src: Pt[], dst: Pt[]) => {
+      if (Math.sign(area(src)) !== Math.sign(area(dst))) src = src.slice().reverse();
+      const n = src.length; let best = 0, bestD = Infinity;
+      for (let r = 0; r < n; r++) { let d = 0; for (let i = 0; i < n && d < bestD; i++) { const a = src[(i + r) % n], b = dst[i]; d += (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2; } if (d < bestD) { bestD = d; best = r; } }
+      return src.slice(best).concat(src.slice(0, best));
+    };
+    const art = panel.querySelector<SVGSVGElement>('.mark__art')!;
+    const morphEls = [...panel.querySelectorAll<SVGPathElement>('.mark__morph path')];
+    let shapes: { el: SVGPathElement; contours: { src: Pt[]; dst: Pt[] }[] }[] | null = null;
+    const build = () => {
+      if (shapes) return;
+      shapes = morphEls.map((el) => {
+        const k = el.dataset.k!, subs = el.dataset.src!.split(/(?=M)/);
+        return { el, contours: T[k].map((poly, c) => { const dst = sampleDst(poly, N[k][c]); return { src: align(sampleSrc(art, subs[c], N[k][c]), dst), dst }; }) };
+      });
+      morphEls.forEach((el) => el.removeAttribute('transform'));
+    };
+    const bez = (x1: number, y1: number, x2: number, y2: number) => (x: number) => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let t = x;
+      for (let i = 0; i < 8; i++) { const cx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3 - x; const dx = 3 * x1 * (1 - t) ** 2 + 6 * (x2 - x1) * t * (1 - t) + 3 * (1 - x2) * t * t; if (Math.abs(cx) < 1e-5 || !dx) break; t -= cx / dx; }
+      t = Math.min(1, Math.max(0, t));
+      return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
+    };
+    const ease = bez(0.65, 0, 0.25, 1);
+    const morph = (e: number) => shapes!.forEach(({ el, contours }) => el.setAttribute('d', contours.map(({ src, dst }) => 'M' + src.map((a, i) => { const b = dst[i]; return `${(a[0] + (b[0] - a[0]) * e).toFixed(1)} ${(a[1] + (b[1] - a[1]) * e).toFixed(1)}`; }).join('L') + 'Z').join('')));
+    // Figma tracks, in seconds of the 4.2 s loop: [start, end, from, to].
+    type Tr = [number, number, number, number][];
+    const X = (a: number, b: number, to: number): Tr => [[a, b, 0, to]];
+    const tracks: Record<string, { x: Tr; y: Tr; h?: Tr }> = {
+      primary: { x: X(0.55, 1.35, -30), y: X(0.55, 1.35, -3) },
+      dot1: { x: X(0.55, 1.45, 138), y: X(1.6, 2.5, -87) },
+      dot2: { x: X(0.55, 1.45, 138), y: X(1.6, 2.5, -87) },
+      central: { x: X(1.45, 2.25, -42), y: X(1.45, 2.25, -3) },
+      upper: { x: X(1.05, 1.9, 126), y: X(1.75, 2.55, 69) },
+      right: { x: X(0.55, 1.45, 30), y: X(1.15, 2.1, 87), h: [[1.15, 2.1, 246, 240]] },
+      left: { x: X(0.55, 1.45, 30), y: [[1.15, 2.1, 0, 81], [2.1, 2.95, 81, -15]], h: [[2.1, 2.95, 72, 168]] },
+      base: { x: X(0.55, 1.45, 30), y: X(1.15, 2.1, 81) },
+    };
+    const at = (tr: Tr, f: number) => {
+      let v = tr[0][2];
+      for (const [a, b, from, to] of tr) { if (f <= a) break; v = f >= b ? to : from + (to - from) * ease((f - a) / (b - a)); }
+      return v;
+    };
+    const pieces = [...panel.querySelectorAll<SVGGraphicsElement>('.mark__pieces [data-p]')].map((el) => ({ el, tr: tracks[(el as HTMLElement).dataset.p!], y0: Number(el.getAttribute('y')) }));
+    const figma = (f: number) => pieces.forEach(({ el, tr, y0 }) => {
+      const x = at(tr.x, f), y = at(tr.y, f);
+      if (el.tagName === 'rect') { el.setAttribute('transform', `translate(${x.toFixed(2)} 0)`); el.setAttribute('y', (y0 + y).toFixed(2)); if (tr.h) el.setAttribute('height', at(tr.h, f).toFixed(2)); }
+      else el.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+    });
+    const DUR = [1.7, 2.5]; // seconds: the morph, then the Figma motion (0.45 s → 2.95 s of its loop)
+    let P = 0, goal = 0, last = 0, raf = 0;
+    const render = () => {
+      const morphing = P <= 1;
+      panel.classList.toggle('is-pieces', !morphing);
+      if (morphing) morph(ease(P)); else figma(0.45 + (P - 1) * DUR[1]);
+    };
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const dir = Math.sign(goal - P);
+      const seg = dir > 0 ? (P < 1 ? 0 : 1) : (P > 1 ? 1 : 0);
+      const next = P + (dir * dt * (dir > 0 ? 1 : 1.6)) / DUR[seg];
+      // stop at 1 for one frame when crossing it, so both drawings meet exactly
+      P = dir > 0 ? Math.min(goal, P < 1 && next > 1 ? 1 : next) : Math.max(goal, P > 1 && next < 1 ? 1 : next);
+      render();
+      raf = P === goal ? 0 : requestAnimationFrame(tick);
+    };
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const animateTo = (g: number) => {
+      build();
+      goal = g;
+      if (reduce) { P = g; render(); return; }
+      if (!raf && P !== goal) { last = performance.now(); raf = requestAnimationFrame(tick); }
+    };
+
+    // One step per screen of the inner scroll; the captions change in place, the drawing never slides.
+    let step = -1;
+    const dots = [...panel.querySelectorAll<HTMLButtonElement>('[data-go]')];
+    const prevB = panel.querySelector<HTMLButtonElement>('[data-prev]')!, nextB = panel.querySelector<HTMLButtonElement>('[data-next]')!;
+    const setStep = (n: number) => {
+      if (n === step) return;
+      step = n;
+      panel.dataset.step = String(n);
+      dots.forEach((d, i) => d.setAttribute('aria-current', String(i === n)));
+      prevB.disabled = n <= 0; nextB.disabled = n >= 2;
+      animateTo(n);
+    };
+    // Touch: the inner scroll snaps one screen per swipe and its position gives the step.
+    let sraf = 0;
+    scroller.addEventListener('scroll', () => {
+      cancelAnimationFrame(sraf);
+      sraf = requestAnimationFrame(() => setStep(Math.min(2, Math.max(0, Math.round(scroller.scrollTop / (scroller.clientHeight || 1))))));
+    }, { passive: true });
+
+    // The inner scroll shows nothing itself, so it jumps straight to the step: no in-between positions.
+    const go = (n: number) => { setStep(n); scroller.scrollTo({ top: n * scroller.clientHeight, behavior: 'auto' }); };
+
+    // Mouse wheel and trackpad: one gesture moves one step, never more. A gesture is a run of wheel events;
+    // it ends after a short pause. Whatever is left of it (more notches, trackpad momentum) is ignored, so the
+    // story never moves on by itself. Only a new gesture moves to the next step, or past the ends scrolls the page.
+    const QUIET = 300, MIN = 18;
+    let lastWheel = 0, dirG = 0, acc = 0, used = false;
+    scroller.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || e.deltaY === 0) return;
+      const now = performance.now(), dir = Math.sign(e.deltaY);
+      const px = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 800 : 1);
+      if (now - lastWheel > QUIET || dir !== dirG) { used = false; acc = 0; dirG = dir; }
+      lastWheel = now;
+      if (used) { e.preventDefault(); return; }
+      const target = step + dir;
+      if (target < 0 || target > 2) return;
+      e.preventDefault();
+      acc += Math.abs(px);
+      if (acc < MIN) return;
+      used = true;
+      go(target);
+    }, { passive: false });
+
+    // Round 9: arrows and dots under the story, and a click on the drawing moves on (back to the start after the mark).
+    prevB.addEventListener('click', () => go(Math.max(0, step - 1)));
+    nextB.addEventListener('click', () => go(Math.min(2, step + 1)));
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    scroller.addEventListener('click', () => go(step >= 2 ? 0 : step + 1));
+    // Keyboard on the focused story: arrows, Page Up / Down and Space move one step.
+    scroller.addEventListener('keydown', (e) => {
+      const d = ['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key) ? 1 : ['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key) ? -1 : 0;
+      if (!d) return;
+      const target = step + d;
+      if (target < 0 || target > 2) return;
+      e.preventDefault();
+      if (!e.repeat) go(target);
+    });
+    const open = () => {
+      panel.hidden = false;
+      hot.setAttribute('aria-expanded', 'true');
+      scroller.scrollTop = 0;
+      step = -1;
+      build();
+      cancelAnimationFrame(raf); raf = 0;
+      P = 0; goal = 0; render();
+      setStep(0);
+      requestAnimationFrame(() => tile.classList.add('is-open'));
+      panel.querySelector<HTMLElement>('.mark__title')!.focus({ preventScroll: true });
+      const r = tile.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > innerHeight) tile.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: r.height > innerHeight ? 'start' : 'center' });
+    };
+    const close = () => {
+      tile.classList.remove('is-open');
+      hot.setAttribute('aria-expanded', 'false');
+      setTimeout(() => { if (!tile.classList.contains('is-open')) panel.hidden = true; }, 320);
+      hot.focus({ preventScroll: true });
+    };
+    hot.addEventListener('click', open);
+    panel.querySelector('[data-close]')!.addEventListener('click', close);
+    panel.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close();
+      else if (e.target !== scroller && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); go(Math.min(2, Math.max(0, step + (e.key === 'ArrowRight' ? 1 : -1)))); }
+    });
+  }
+</script>

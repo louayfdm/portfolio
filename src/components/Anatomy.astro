@@ -1,0 +1,22 @@
+---
+// One screen, read closely (round 16): marks on the parts that matter, each with a short label.
+// They appear one after another when the screen comes into view; pointing at a mark brings its label forward.
+interface Pin { x: number; y: number; label: string; side?: 'l' | 'r' }
+interface Props { img: string; w?: number; h?: number; pins: Pin[]; alt: string }
+const { img, w = 1440, h = 1024, pins, alt } = Astro.props;
+---
+<figure class="ana" data-ana>
+  <div class="browser ana__browser">
+    <div class="browser__bar"><i></i><i></i><i></i></div>
+    <div class="ana__win" style={`aspect-ratio:${w} / ${h}`}>
+      <img src={`/img/${img}.webp`} width={w} height={h} alt={alt} loading="lazy" decoding="async" />
+      {pins.map((p, i) => (
+        <button type="button" class:list={['ana__pin', (p.side ? p.side === 'l' : p.x > w * 0.62) && 'ana__pin--left']} style={`left:${(p.x / w) * 100}%;top:${(p.y / h) * 100}%;--i:${i}`} aria-describedby={`ana-${i}`}>
+          <span class="ana__dot" aria-hidden="true"><b>{i + 1}</b></span>
+          <span class="ana__chip" id={`ana-${i}`}>{p.label}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+  <ol class="ana__list">{pins.map((p, i) => <li><b aria-hidden="true">{i + 1}</b>{p.label}</li>)}</ol>
+</figure>

@@ -1,0 +1,45 @@
+---
+// The pipeline from "From the file to the code" (round 7), as a component (round 17): 3 steps run one after
+// the other, then fan out to 3 results. Animated by pipeline() in case.ts.
+import Icon from './Icon.astro';
+import { BRAND } from '../data/icons';
+
+interface Step { icon: string; title: string; sub: string }
+interface Out { icon?: string; brand?: keyof typeof BRAND; title: string }
+interface Props { steps: Step[]; outs: Out[]; cap: string; label: string; vertical?: boolean }
+const { steps, outs, cap, label, vertical = false } = Astro.props;
+---
+<div class:list={['pipe', vertical && 'pipe--v']} data-pipe>
+  <ol class="pipe__row">
+    {steps.map((st, i) => (
+      <Fragment>
+        <li class="pipe__node" data-n={i}><span class="pipe__beam" aria-hidden="true"></span><span class="pipe__ico"><Icon name={st.icon} /></span><b>{st.title}</b><span class="pipe__d">{st.sub}</span><span class="pipe__ok" aria-hidden="true"><Icon name="check" /></span></li>
+        {i < steps.length - 1 ? (
+          <li class="pipe__link" data-n={i} aria-hidden="true"><i></i></li>
+        ) : (
+          <li class="pipe__link pipe__link--fan" data-n={i} aria-hidden="true">
+            <i></i>
+            <svg viewBox="0 0 56 188" preserveAspectRatio="none">
+              {[30, 94, 158].map((y) => <path class="pipe__base" d={`M0 94 C28 94 28 ${y} 56 ${y}`} />)}
+              {[30, 94, 158].map((y) => <path class="pipe__fill" pathLength="1" d={`M0 94 C28 94 28 ${y} 56 ${y}`} />)}
+            </svg>
+            {vertical && (
+              <svg class="pipe__fanv" viewBox="0 0 300 44" preserveAspectRatio="none">
+                {[50, 150, 250].map((x) => <path class="pipe__base" d={`M150 0 C150 22 ${x} 22 ${x} 44`} />)}
+                {[50, 150, 250].map((x) => <path class="pipe__fill" pathLength="1" d={`M150 0 C150 22 ${x} 22 ${x} 44`} />)}
+              </svg>
+            )}
+          </li>
+        )}
+      </Fragment>
+    ))}
+    <li class="pipe__out">
+      <ul aria-label={label}>
+        {outs.map((o) => (
+          <li class="pipe__node pipe__node--sm" data-n={steps.length}><span class="pipe__beam" aria-hidden="true"></span><span class="pipe__ico">{o.brand ? <svg class="ico ico--brand" viewBox="0 0 24 24" aria-hidden="true"><path d={BRAND[o.brand].path} /></svg> : <Icon name={o.icon!} />}</span><b>{o.title}</b><span class="pipe__ok" aria-hidden="true"><Icon name="check" /></span></li>
+        ))}
+      </ul>
+      <p class="pipe__cap">{cap}</p>
+    </li>
+  </ol>
+</div>

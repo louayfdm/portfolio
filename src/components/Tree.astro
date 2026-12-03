@@ -1,0 +1,45 @@
+---
+// How the work is filed (round 16): the lawyer's account, the client workspaces under it, and one client opened:
+// its instructions flowing into each person's conversation, its files and its history. Connectors are drawn
+// by the script from the real positions, and draw themselves when the map comes into view.
+import Icon from './Icon.astro';
+interface Ws { name: string; type: string; meta: string; icon: string; open?: boolean }
+interface Props {
+  root: string; spaces: Ws[];
+  rule: string;
+  people: { title: string; items: { name: string; sub: string }[] };
+  files: { title: string; items: string[] };
+  history: { title: string; items: { day: string; count: string }[] };
+}
+const { root, spaces, rule, people, files, history } = Astro.props;
+---
+<figure class="tree" data-tree>
+  <svg class="tree__lines" aria-hidden="true"><g class="tree__base"></g><g class="tree__flow"></g></svg>
+  <div class="tree__root" data-node="root"><Icon name="user-round" />{root}</div>
+  <ul class="tree__spaces">
+    {spaces.map((s) => (
+      <li class:list={['tree__ws', s.open && 'is-open']} data-node={s.open ? 'open' : 'ws'}>
+        <span class="tree__wsico"><Icon name={s.icon} /></span>
+        <span class="tree__wsname"><strong>{s.name}</strong><em>{s.type}</em></span>
+        <span class="tree__meta">{s.meta}</span>
+      </li>
+    ))}
+  </ul>
+  <div class="tree__panel" data-node="panel">
+    <p class="tree__rule" data-node="rule"><Icon name="scroll-text" />{rule}</p>
+    <div class="tree__cols">
+      <div class="tree__col">
+        <h4>{people.title}</h4>
+        <ul>{people.items.map((p) => <li class="tree__person" data-node="person"><span class="tree__av">{p.name.split(' ').map((x) => x[0]).join('')}</span><span><strong>{p.name}</strong><em>{p.sub}</em></span></li>)}</ul>
+      </div>
+      <div class="tree__col">
+        <h4>{files.title}</h4>
+        <ul>{files.items.map((f) => <li class="tree__file"><Icon name="file-text" />{f}</li>)}</ul>
+      </div>
+      <div class="tree__col">
+        <h4>{history.title}</h4>
+        <ul>{history.items.map((d) => <li class="tree__day"><strong>{d.day}</strong><em>{d.count}</em></li>)}</ul>
+      </div>
+    </div>
+  </div>
+</figure>

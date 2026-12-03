@@ -1,0 +1,65 @@
+/* Lock screen of a confidential case study (round 14). Plain and calm: the site's black, one card,
+   one field, one action. The way to get the password is always in view. */
+.lock { min-height: 100svh; display: flex; flex-direction: column; margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); }
+.lock__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: var(--bar); padding: 0 var(--m); }
+.lock__home { display: inline-flex; color: var(--ink); }
+.lock__home svg { width: 56px; height: auto; }
+.lock__close { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--soft); color: var(--ink); transition: background-color .2s var(--ease-out), transform .12s var(--ease-out); }
+.lock__close .ico { width: 22px; height: 22px; }
+.lock__close:hover { background: #2E2E2E; }
+.lock__close:active { transform: scale(.94); }
+.lock__close:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.lock__main { flex: 1; display: grid; place-items: center; padding: 24px var(--m) 64px; }
+.lock__card { position: relative; width: min(100%, 460px); padding: clamp(28px, 5vw, 44px); border-radius: 28px; background: var(--paper); }
+.lock__brand { position: relative; width: 64px; height: 64px; margin-bottom: 22px; }
+.lock__icon { display: block; width: 64px; height: 64px; border-radius: 50%; }
+.lock__badge { position: absolute; right: -8px; bottom: -8px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #0A0A0A; box-shadow: 0 0 0 4px var(--paper); }
+.lock__badge .ico { width: 16px; height: 16px; }
+.lock__title { margin: 0; font-size: clamp(32px, 4vw, 40px); font-weight: 750; font-stretch: 112%; letter-spacing: -0.03em; line-height: 1.05; }
+.lock__meta { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+.lock__lead { margin: 20px 0 28px; font-size: 17px; line-height: 1.5; color: var(--ink); }
+.lock__view[hidden], .lock__req[hidden], .lock__sent[hidden] { display: none; }
+.is-opening .lock__main { visibility: hidden; }
+.lock__sub { margin: 0 0 20px; font-size: 16px; line-height: 1.5; color: var(--muted); }
+.lock__label small { font-weight: 400; color: var(--muted); }
+.lock__req .lock__label { margin-top: 16px; }
+.lock__req .lock__sub + .lock__label { margin-top: 0; }
+.lock__input { display: block; width: 100%; height: 52px; padding: 0 18px; border: 2px solid transparent; border-radius: 14px; background: var(--soft); color: var(--ink); font: inherit; font-size: 17px; outline: none; transition: border-color .2s var(--ease-out); }
+.lock__input:focus-visible { border-color: var(--ink); }
+.lock__input[aria-invalid='true'] { border-color: #FF8A7A; }
+.lock__trap { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.lock__msg a { color: var(--ink); font-weight: 600; }
+.lock__switch { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; }
+.lock__switch .ico { width: 18px; height: 18px; }
+.lock__switch:hover { text-decoration-thickness: 2px; }
+.lock__switch:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+.lock__sent { padding: 8px 0 4px; outline: none; }
+.lock__check { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 16px; border-radius: 50%; background: var(--accent); color: #fff; }
+.lock__check .ico { width: 24px; height: 24px; stroke-width: 2.6; }
+.lock__senttitle { margin: 0; font-size: 22px; font-weight: 700; }
+.lock__senttext { margin: 6px 0 0; font-size: 16px; line-height: 1.5; color: var(--muted); }
+.lock__senttext b { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.lock__label { display: block; margin-bottom: 8px; font-size: 15px; font-weight: 600; }
+.lock__field { position: relative; }
+.lock__field input { width: 100%; height: 54px; padding: 0 54px 0 18px; border: 2px solid transparent; border-radius: 14px; background: var(--soft); color: var(--ink); font: inherit; font-size: 17px; letter-spacing: .02em; outline: none; transition: border-color .2s var(--ease-out), background-color .2s var(--ease-out); }
+.lock__field input:focus-visible { border-color: var(--ink); }
+.lock__field input[aria-invalid='true'] { border-color: #FF8A7A; }
+.lock__field input:disabled { opacity: .5; }
+.lock__eye { position: absolute; right: 6px; top: 50%; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; border: 0; border-radius: 10px; background: none; color: var(--muted); cursor: pointer; }
+.lock__eye .ico { width: 20px; height: 20px; }
+.lock__eye:hover, .lock__eye[aria-pressed='true'] { color: var(--ink); }
+.lock__eye:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+/* Errors in a light coral, 8.9:1 on the card. */
+.lock__msg { min-height: 0; margin: 0; font-size: 15px; line-height: 1.45; color: #FF8A7A; }
+.lock__msg.is-on { margin-top: 10px; }
+.lock__go { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 54px; margin-top: 18px; padding: 0 24px; border: 2px solid var(--ink); border-radius: 999px; background: var(--ink); color: #0A0A0A; font: inherit; font-size: 16px; font-weight: 650; cursor: pointer; transition: background-color .2s var(--ease-out), color .2s var(--ease-out), transform .12s var(--ease-out); }
+.lock__go .ico { width: 18px; height: 18px; }
+.lock__go:active { transform: scale(.97); }
+.lock__go:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.lock__go:disabled { cursor: progress; opacity: .75; }
+@media (hover: hover) and (pointer: fine) { .lock__go:not(:disabled):hover { background: transparent; color: var(--ink); } }
+.lock__ask { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin-top: 20px; color: var(--muted); font-size: 15px; }
+.lock__mail { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.lock__mail .ico { width: 18px; height: 18px; }
+.lock__mail:hover { text-decoration-thickness: 2px; }
+.lock .ico { flex: none; }

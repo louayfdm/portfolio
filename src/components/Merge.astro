@@ -1,0 +1,59 @@
+---
+// Max it story: 3 apps (each with its logo) converge on scroll, the screen floods orange and Max it takes their place.
+import type { Lang, Shot } from '../data/types';
+interface Props { shots: Shot[]; lang: Lang }
+const { shots, lang } = Astro.props;
+const fr = lang === 'fr';
+const apps = [
+  { name: 'My Orange', logo: '/img/logos/my-orange.svg', role: fr ? 'La ligne' : 'The line' },
+  { name: 'Orange Money', logo: '/img/logos/orange-money.svg', role: fr ? 'Les paiements' : 'Payments' },
+  { name: 'My Place', logo: '', role: fr ? 'Les services' : 'Services' },
+];
+---
+<div class="mg" data-merge>
+  <div class="mg__pin">
+    <div class="mg__flood" aria-hidden="true"></div>
+    {apps.map((a, i) => (
+      <div class="mg__old" style={`--i:${i - 1}`}>
+        <div class="mg__id">
+          {a.logo ? <img class="mg__logo" src={a.logo} alt="" /> : <span class="mg__logo mg__logo--txt" aria-hidden="true">My<br />Place</span>}
+          <span class="mg__name">{a.name}</span>
+        </div>
+        <div class="mph"><img src={`/img/${shots[i].img}.webp`} alt={shots[i].alt} loading="lazy" /></div>
+      </div>
+    ))}
+    <div class="mg__new">
+      <div class="mg__brand"><img src="/img/logos/max-it-orange.svg" alt="Max it" /></div>
+      <div class="mph mph--new"><img src="/img/v/mx-welcome-nav.webp" alt={fr ? 'Accueil Max it' : 'Max it home'} loading="lazy" /></div>
+    </div>
+    <ul class="mg__roles">
+      {apps.map((a) => <li>{a.logo ? <img src={a.logo} alt="" /> : <i aria-hidden="true">MP</i>}<span>{a.role}</span></li>)}
+    </ul>
+  </div>
+</div>
+
+<script>
+  // Scroll progress 0 to 1 across the pinned section, written to --p.
+  const els = [...document.querySelectorAll<HTMLElement>('[data-merge]')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still) els.forEach((el) => { el.style.setProperty('--p', '1'); el.style.width = document.documentElement.clientWidth + 'px'; el.style.marginLeft = -el.getBoundingClientRect().left + 'px'; });
+  else if (els.length) {
+    let raf = 0;
+    const place = () => els.forEach((el) => {
+      el.style.marginLeft = '0px';
+      el.style.width = document.documentElement.clientWidth + 'px';
+      el.style.marginLeft = -el.getBoundingClientRect().left + 'px';
+    });
+    const run = () => {
+      raf = 0;
+      for (const el of els) {
+        const r = el.getBoundingClientRect();
+        const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+        el.style.setProperty('--p', p.toFixed(4));
+      }
+    };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(run); }, { passive: true });
+    addEventListener('resize', () => { place(); run(); });
+    place(); run();
+  }
+</script>

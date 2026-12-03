@@ -1,0 +1,49 @@
+---
+// How the work is filed (round 19): the same week of questions, two ways. On the left, one list of chats where
+// the client's context is typed again in each. On the right, a workspace per client: the instructions are set
+// once and every conversation inside follows them; files and history stay with the client. Plays once on view.
+import Icon from './Icon.astro';
+interface Props {
+  before: { title: string; chats: string[]; chip: string; foot: string };
+  after: { title: string; root: string; rule: string; people: string[]; applied: string; keep: string[]; keepLabel: string; foot: string };
+}
+const { before, after } = Astro.props;
+---
+<div class="fil" data-filing>
+  <section class="fil__lane fil__lane--before">
+    <p class="fil__title"><Icon name="list" />{before.title}</p>
+    <ul class="fil__chats">
+      {before.chats.map((c, i) => (
+        <li style={`--i:${i}`}>
+          <span class="fil__ico"><Icon name="message-square" /></span>
+          <span class="fil__name">{c}</span>
+          <span class="fil__chip fil__chip--again"><Icon name="repeat" />{before.chip}</span>
+        </li>
+      ))}
+    </ul>
+    <p class="fil__foot"><b>×{before.chats.length}</b>{before.foot}</p>
+  </section>
+  <section class="fil__lane fil__lane--after">
+    <p class="fil__title"><Icon name="folder-tree" />{after.title}</p>
+    <div class="fil__root">
+      <span class="fil__ico"><Icon name="building-2" /></span>
+      <b>{after.root}</b>
+      <span class="fil__chip fil__chip--once"><Icon name="list-checks" />{after.rule}</span>
+    </div>
+    <svg class="fil__fan" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true">
+      {[50, 150, 250].map((x) => <path class="fil__base" d={`M150 0 C150 22 ${x} 22 ${x} 44`} />)}
+      {[50, 150, 250].map((x) => <path class="fil__flow" pathLength="1" d={`M150 0 C150 22 ${x} 22 ${x} 44`} />)}
+    </svg>
+    <ul class="fil__convs">
+      {after.people.map((p, i) => (
+        <li style={`--i:${i}`}>
+          <span class="fil__ico"><Icon name={i === after.people.length - 1 ? 'message-square-plus' : 'user-round'} /></span>
+          <b>{p}</b>
+          <span class="fil__ok"><Icon name="check" />{after.applied}</span>
+        </li>
+      ))}
+    </ul>
+    <p class="fil__keep">{after.keep.map((k, i) => <span><Icon name={i === 0 ? 'folder' : 'history'} />{k}</span>)}<em>{after.keepLabel}</em></p>
+    <p class="fil__foot"><b>×1</b>{after.foot}</p>
+  </section>
+</div>

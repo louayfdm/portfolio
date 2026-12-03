@@ -1,0 +1,25 @@
+---
+// A project sign drawn with the rules of the logo: blocks on a 2-unit grid,
+// 2-unit channels, and a 2x2 cut-out. Same name, same sign.
+interface Props { seed: string; w?: number; h?: number; class?: string; vt?: string }
+const { seed, w = 40, h = 20, class: cls, vt } = Astro.props;
+let s = 0;
+for (const c of seed) s = (s * 31 + c.charCodeAt(0)) >>> 0;
+const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+const out: number[][] = [];
+const split = (x: number, y: number, W: number, H: number, d: number) => {
+  const canV = W >= 16, canH = H >= 14;
+  if (d > 3 || (!canV && !canH) || (d > 1 && r() < 0.25)) { out.push([x, y, W, H]); return; }
+  const vert = canV && (!canH || W / H > 1.2 || r() < 0.5);
+  if (vert) { const a = 6 + 2 * Math.floor(r() * ((W - 14) / 2)); split(x, y, a, H, d + 1); split(x + a + 2, y, W - a - 2, H, d + 1); }
+  else { const a = 6 + 2 * Math.floor(r() * ((H - 14) / 2)); split(x, y, W, a, d + 1); split(x, y + a + 2, W, H - a - 2, d + 1); }
+};
+split(0, 0, w, h, 0);
+const big = out.filter(([, , bw, bh]) => bw >= 8 && bh >= 8);
+const [dx0, dy0, dw, dh] = big.length ? big[Math.floor(r() * big.length)] : out[0];
+const dot = [dx0 + 2 + 2 * Math.floor(r() * ((dw - 4) / 2)), dy0 + 2 + 2 * Math.floor(r() * ((dh - 4) / 2))];
+---
+<svg class:list={['glyph', cls]} viewBox={`0 0 ${w} ${h}`} aria-hidden="true" focusable="false" style={vt ? `view-transition-name:${vt}` : undefined}>
+  {out.map(([x, y, bw, bh], i) => <rect x={x} y={y} width={bw} height={bh} style={`--i:${i}`} />)}
+  <rect class="glyph__dot" x={dot[0]} y={dot[1]} width="2" height="2" style={`--i:${out.length}`} />
+</svg>

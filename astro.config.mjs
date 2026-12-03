@@ -10,5 +10,6 @@ export default defineConfig({
     locales: ['en', 'fr'],
     routing: { prefixDefaultLocale: true, redirectToDefaultLocale: false },
   },
-  integrations: [sitemap({ i18n: { defaultLocale: 'en', locales: { en: 'en', fr: 'fr' } } })],
+  // Confidential case studies stay out of the sitemap (their lock pages are noindex too).
+  integrations: [sitemap({ i18n: { defaultLocale: 'en', locales: { en: 'en', fr: 'fr' } }, filter: (page) => !/\/work\/inscribe/.test(page) })],
 });
