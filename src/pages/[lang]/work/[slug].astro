@@ -253,6 +253,46 @@ const linkIcon = (k: string) => (k === 'appstore' ? BRAND.apple.path : k === 'go
                 </div>
               )}
 
+              {b.type === 'business' && (
+                <div class="biz">
+                  <div class="biz__head" aria-hidden="true"><span>{s.cs.goal}</span><span>{s.cs.answer}</span><span>{s.cs.moves}</span></div>
+                  <ol class="biz__rows">
+                    {b.goals.map((g) => (
+                      <li class="biz__row">
+                        <div class="biz__goal"><span class="biz__label">{s.cs.goal}</span><h3>{g.goal}</h3></div>
+                        <span class="biz__arrow" aria-hidden="true"><Icon name="arrow-right" /></span>
+                        <div class="biz__design"><span class="biz__label">{s.cs.answer}</span><p>{g.design}</p></div>
+                        <div class="biz__metric"><span class="biz__label">{s.cs.moves}</span><p><Icon name="chart-line" />{g.metric}</p></div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+
+              {b.type === 'tradeoffs' && (
+                <div class="trade">
+                  {b.items.map((t) => (
+                    <article class="trade__card">
+                      <h3>{t.title}</h3>
+                      <dl>
+                        <div class="trade__part"><dt><Icon name="briefcase-business" />{s.cs.asked}</dt><dd>{t.asked}</dd></div>
+                        <div class="trade__part"><dt><Icon name="users-round" />{s.cs.needed}</dt><dd>{t.needed}</dd></div>
+                        <div class="trade__part trade__part--chose"><dt><Icon name="scale" />{s.cs.chose}</dt><dd>{t.chose}</dd></div>
+                      </dl>
+                    </article>
+                  ))}
+                </div>
+              )}
+
+              {b.type === 'measured' && (
+                <div class="meas">
+                  <ul class="meas__items" style={`--n:${b.items.length}`}>
+                    {b.items.map((m) => <li class="meas__item"><strong>{m.value}</strong><span>{m.label}</span></li>)}
+                  </ul>
+                  <p class="meas__src">{b.source}</p>
+                </div>
+              )}
+
               {b.type === 'result' && (
                 <div class="res">
                   <ul class="res__items">

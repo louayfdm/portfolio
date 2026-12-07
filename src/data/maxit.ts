@@ -47,6 +47,34 @@ const en: Project = {
   hero: [{ img: 'maxit/welcome-light', kind: 'phone', alt: 'Max it home with services, quick actions and the marketplace' }],
   blocks: [
     {
+      type: 'business',
+      heading: 'The business case',
+      icon: 'briefcase-business',
+      lead: 'Orange wanted one flagship app to grow engagement, usage and brand perception across its markets. Its telco and wallet services were split across 3 apps, and some high-value services still ran on USSD and SMS.',
+      goals: [
+        {
+          goal: 'One app for every market',
+          design: 'One shared core. Each country adapts its menu, and Morocco and Egypt run the marketplace alone.',
+          metric: 'Markets live on the same core',
+        },
+        {
+          goal: 'A reason to open the app every day',
+          design: 'Quick actions on the home, and partner services as mini-programs next to the task they serve.',
+          metric: 'Daily active users',
+        },
+        {
+          goal: 'Move payments off USSD and SMS',
+          design: 'Payment-first flows, with the QR scanner one tap away on the Orange Money tab.',
+          metric: 'Share of payments made in the app',
+        },
+        {
+          goal: 'Sell more than plans',
+          design: 'A native marketplace for services, gift cards, events and telecom offers.',
+          metric: 'Marketplace purchases',
+        },
+      ],
+    },
+    {
       type: 'text',
       heading: 'Context',
       icon: 'split',
@@ -124,6 +152,32 @@ const en: Project = {
       ],
     },
     {
+      type: 'tradeoffs',
+      heading: 'Trade-offs',
+      icon: 'scale',
+      lead: 'Where the business and users pulled in different directions, and what we chose.',
+      items: [
+        {
+          title: 'The merchant directory',
+          asked: 'A page for every Orange Money partner, inside the marketplace.',
+          needed: 'To pay quickly, not to browse a long list of merchants.',
+          chose: 'Orange dropped the directory. The QR scanner stays one tap away on the Orange Money tab.',
+        },
+        {
+          title: 'A bigger first release',
+          asked: 'A creators space and a loyalty program, both designed with flows and screens.',
+          needed: 'A fast app on slow networks, clear from the first use.',
+          chose: 'Ship the core first. Both modules stayed out of the first release.',
+        },
+        {
+          title: 'One design for 8 markets',
+          asked: 'The same quick actions in every country.',
+          needed: 'Actions that make sense without reading: 33% of adults in Sub-Saharan Africa cannot read (World Bank, 2020).',
+          chose: 'Illustrated quick actions, tested by the product team, then by Orange.',
+        },
+      ],
+    },
+    {
       type: 'screens',
       heading: 'The app',
       icon: 'smartphone',
@@ -141,6 +195,31 @@ const en: Project = {
       icon: 'layers',
       lead: 'Built foundational atoms, molecules, and organisms for the marketplace and shared flows on Material 3, configured with a custom Orange palette.',
       system: 'maxit',
+    },
+    {
+      type: 'measured',
+      heading: 'Measured',
+      icon: 'chart-line',
+      lead: 'The product is measured from one data layer, with the same tracking in every market.',
+      items: [
+        {
+          value: '15M+',
+          label: 'users',
+        },
+        {
+          value: '59M',
+          label: 'events collected every day, across all markets',
+        },
+        {
+          value: '70+',
+          label: 'customer journeys tracked end to end',
+        },
+        {
+          value: '6+',
+          label: 'tools fed by one source of truth',
+        },
+      ],
+      source: 'Source: Keyrus MEA client references (Omniflow Data with Twilio Segment).',
     },
     {
       type: 'result',
@@ -185,6 +264,34 @@ const fr: Project = {
   ],
   hero: [{ img: 'maxit/welcome-light', kind: 'phone', alt: 'Accueil Max it avec services, actions rapides et marketplace' }],
   blocks: [
+    {
+      type: 'business',
+      heading: 'Le cas business',
+      icon: 'briefcase-business',
+      lead: 'Orange voulait une app phare pour développer l’engagement, l’usage et l’image de marque dans ses marchés. Ses services télécom et wallet étaient répartis sur 3 apps, et certains services à forte valeur passaient encore par l’USSD et le SMS.',
+      goals: [
+        {
+          goal: 'Une app pour chaque marché',
+          design: 'Un socle commun. Chaque pays adapte son menu, et le Maroc et l’Égypte n’utilisent que la marketplace.',
+          metric: 'Marchés en ligne sur le même socle',
+        },
+        {
+          goal: 'Une raison d’ouvrir l’app chaque jour',
+          design: 'Des actions rapides sur l’accueil, et les services partenaires en mini-programmes à côté de la tâche qu’ils servent.',
+          metric: 'Utilisateurs actifs par jour',
+        },
+        {
+          goal: 'Sortir les paiements de l’USSD et du SMS',
+          design: 'Des parcours centrés sur le paiement, avec le scanner QR à un geste dans l’onglet Orange Money.',
+          metric: 'Part des paiements faits dans l’app',
+        },
+        {
+          goal: 'Vendre plus que des forfaits',
+          design: 'Une marketplace native pour les services, les cartes cadeaux, les événements et les offres télécom.',
+          metric: 'Achats sur la marketplace',
+        },
+      ],
+    },
     {
       type: 'text',
       heading: 'Contexte',
@@ -263,6 +370,32 @@ const fr: Project = {
       ],
     },
     {
+      type: 'tradeoffs',
+      heading: 'Arbitrages',
+      icon: 'scale',
+      lead: 'Là où le business et les utilisateurs tiraient dans des directions différentes, et ce que nous avons choisi.',
+      items: [
+        {
+          title: 'L’annuaire des marchands',
+          asked: 'Une page pour chaque partenaire Orange Money, dans la marketplace.',
+          needed: 'Payer vite, pas parcourir une longue liste de marchands.',
+          chose: 'Orange a abandonné l’annuaire. Le scanner QR reste à un geste dans l’onglet Orange Money.',
+        },
+        {
+          title: 'Une première version plus large',
+          asked: 'Un espace créateurs et un programme de fidélité, conçus tous les deux avec parcours et écrans.',
+          needed: 'Une app rapide sur des réseaux lents, claire dès la première utilisation.',
+          chose: 'Livrer le cœur d’abord. Les 2 modules sont restés hors de la première version.',
+        },
+        {
+          title: 'Un design pour 8 marchés',
+          asked: 'Les mêmes actions rapides dans chaque pays.',
+          needed: 'Des actions compréhensibles sans lire : 33 % des adultes d’Afrique subsaharienne ne savent pas lire (Banque mondiale, 2020).',
+          chose: 'Des actions rapides illustrées, testées par l’équipe produit, puis par Orange.',
+        },
+      ],
+    },
+    {
       type: 'screens',
       heading: 'L’app',
       icon: 'smartphone',
@@ -280,6 +413,31 @@ const fr: Project = {
       icon: 'layers',
       lead: 'Création des premiers atomes, molécules et organismes de la marketplace et des parcours communs sur Material 3, avec une palette dédiée à la marque Orange.',
       system: 'maxit',
+    },
+    {
+      type: 'measured',
+      heading: 'Mesuré',
+      icon: 'chart-line',
+      lead: 'Le produit est mesuré depuis une seule couche de données, avec le même tracking dans chaque marché.',
+      items: [
+        {
+          value: '15M+',
+          label: 'utilisateurs',
+        },
+        {
+          value: '59M',
+          label: 'événements collectés chaque jour, tous marchés confondus',
+        },
+        {
+          value: '70+',
+          label: 'parcours clients suivis de bout en bout',
+        },
+        {
+          value: '6+',
+          label: 'outils alimentés par une seule source de vérité',
+        },
+      ],
+      source: 'Source : références clients Keyrus MEA (Omniflow Data avec Twilio Segment).',
     },
     {
       type: 'result',

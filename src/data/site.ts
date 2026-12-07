@@ -62,6 +62,22 @@ export const t = {
         { name: 'Omniflow', text: 'Semantic tokens for B2C and B2B themes, with a guide for designers and developers.' },
       ],
     },
+    approach: {
+      heading: 'How I work',
+      lead: 'I start from the business goal, design the system around it, and make the product easy for the business to run.',
+      nums: [
+        { v: '6+', l: 'years in product design' },
+        { v: '15M+', l: 'users on Max it, an app I helped design' },
+        { v: '8', l: 'markets on one shared product' },
+        { v: '3', l: 'operators: Orange, Zain, Maroc Telecom' },
+      ],
+      pillars: [
+        { icon: 'briefcase-business', title: 'Business first', text: 'Each case study starts with the business goal and the metric a design should move, then the trade-offs between the business and its users.', proof: 'See the Max it case', href: 'work/max-it-orange/' },
+        { icon: 'layers-3', title: 'Systems that scale', text: 'One component set for 3 customer segments at Zain, one template behind 2 operator super apps with Omniflow. A new brand changes values, not screens.', proof: 'See the Zain case', href: 'work/zain-bahrain/' },
+        { icon: 'sliders-horizontal', title: 'Products the business runs', text: 'With one other designer, I designed the Control Tower: marketing and content teams change offers, banners and prices without a new release.', proof: 'See the Omniflow case', href: 'work/omniflow-cx-suite/' },
+        { icon: 'sparkles', title: 'AI in the product and the workflow', text: 'I led the design of Hermes AI in Omniflow 360 and designed Inscribe AI, a legal AI platform. Day to day, Claude helps me test logic and write UX copy, and Gemini helps me explore visual directions.', proof: 'See Inscribe AI', href: 'work/inscribe/' },
+      ],
+    },
     about: {
       heading: 'About',
       nums: [{ v: '6+', l: 'years in product design' }, { v: '4', l: 'products in this portfolio' }, { v: '8', l: 'markets on Max it' }, { v: '3', l: 'languages: Arabic, French, English' }],
@@ -131,7 +147,7 @@ export const t = {
       subject: 'New message from the portfolio',
     },
     footer: { line: 'Lead Product Designer', top: 'Back to top' },
-    cs: { stats: 'In numbers', next: 'Next project', all: 'All work', reflection: 'What I learned', view: 'Open full screen', close: 'Close', contents: 'On this page', overview: 'Overview', live: 'Switch the customer segment', tokens: 'Values that change', read: 'Read the case study' },
+    cs: { goal: 'Business goal', answer: 'Design answer', moves: 'What it should move', asked: 'The business asked', needed: 'Users needed', chose: 'We chose', stats: 'In numbers', next: 'Next project', all: 'All work', reflection: 'What I learned', view: 'Open full screen', close: 'Close', contents: 'On this page', overview: 'Overview', live: 'Switch the customer segment', tokens: 'Values that change', read: 'Read the case study' },
     notFound: { title: 'This page does not exist', back: 'Go to the home page' },
   },
   fr: {
@@ -164,6 +180,22 @@ export const t = {
         { name: 'Zain Bahrain', text: 'Mon premier système complet en variables : couleurs, tailles et textes, en 3 modes de segment.' },
         { name: 'Maroc Telecom', text: 'Un UI kit sans variables, reconstruit en 8 variables de couleur pour un rebranding.' },
         { name: 'Omniflow', text: 'Des tokens sémantiques pour les thèmes B2C et B2B, avec un guide pour les designers et les développeurs.' },
+      ],
+    },
+    approach: {
+      heading: 'Ma façon de travailler',
+      lead: 'Je pars de l’objectif business, je conçois le système autour, et je rends le produit simple à piloter pour le business.',
+      nums: [
+        { v: '6+', l: 'ans en product design' },
+        { v: '15M+', l: 'utilisateurs sur Max it, une app que j’ai contribué à concevoir' },
+        { v: '8', l: 'marchés sur un même produit' },
+        { v: '3', l: 'opérateurs : Orange, Zain, Maroc Telecom' },
+      ],
+      pillars: [
+        { icon: 'briefcase-business', title: 'Le business d’abord', text: 'Chaque étude de cas part de l’objectif business et de l’indicateur qu’un design doit faire bouger, puis des arbitrages entre le business et ses utilisateurs.', proof: 'Voir le cas Max it', href: 'work/max-it-orange/' },
+        { icon: 'layers-3', title: 'Des systèmes qui tiennent à l’échelle', text: 'Un seul jeu de composants pour 3 segments de clients chez Zain, un seul template derrière 2 super apps d’opérateurs avec Omniflow. Une nouvelle marque change des valeurs, pas des écrans.', proof: 'Voir le cas Zain', href: 'work/zain-bahrain/' },
+        { icon: 'sliders-horizontal', title: 'Des produits pilotés par le business', text: 'Avec un autre designer, j’ai conçu la Control Tower : le marketing et les équipes contenu changent offres, bannières et prix sans nouvelle version.', proof: 'Voir le cas Omniflow', href: 'work/omniflow-cx-suite/' },
+        { icon: 'sparkles', title: 'L’IA dans le produit et dans ma méthode', text: 'J’ai dirigé le design de Hermes AI dans Omniflow 360 et conçu Inscribe AI, une plateforme d’IA juridique. Au quotidien, Claude m’aide à tester la logique et à écrire l’UX writing, et Gemini à explorer des pistes visuelles.', proof: 'Voir Inscribe AI', href: 'work/inscribe/' },
       ],
     },
     about: {
@@ -235,7 +267,7 @@ export const t = {
       subject: 'Nouveau message depuis le portfolio',
     },
     footer: { line: 'Lead Product Designer', top: 'Haut de page' },
-    cs: { stats: 'En chiffres', next: 'Projet suivant', all: 'Tous les projets', reflection: 'Ce que je retiens', view: 'Voir l’écran entier', close: 'Fermer', contents: 'Sur cette page', overview: 'Aperçu', live: 'Changer de segment client', tokens: 'Les valeurs qui changent', read: 'Lire l’étude de cas' },
+    cs: { goal: 'Objectif business', answer: 'Réponse design', moves: 'Ce que ça doit faire bouger', asked: 'Le business demandait', needed: 'Les utilisateurs avaient besoin', chose: 'Nous avons choisi', stats: 'En chiffres', next: 'Projet suivant', all: 'Tous les projets', reflection: 'Ce que je retiens', view: 'Voir l’écran entier', close: 'Fermer', contents: 'Sur cette page', overview: 'Aperçu', live: 'Changer de segment client', tokens: 'Les valeurs qui changent', read: 'Lire l’étude de cas' },
     notFound: { title: 'Cette page n’existe pas', back: 'Aller à l’accueil' },
   },
 };

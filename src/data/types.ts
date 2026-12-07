@@ -47,7 +47,13 @@ export type Block =
   | (BlockBase & { type: 'text'; points?: Point[]; shots?: Shot[] })
   | (BlockBase & { type: 'screens'; shots: Shot[] })
   | (BlockBase & { type: 'decisions'; items: Decision[]; layout?: 'bento' })
-  | (BlockBase & { type: 'result'; items: Point[]; reflection?: string });
+  | (BlockBase & { type: 'result'; items: Point[]; reflection?: string })
+  /** The business case: each business goal, the design answer, and the metric it should move (named, never invented). */
+  | (BlockBase & { type: 'business'; goals: { goal: string; design: string; metric: string }[] })
+  /** Trade-offs between what the business asked and what users needed, and what we chose. */
+  | (BlockBase & { type: 'tradeoffs'; items: { title: string; asked: string; needed: string; chose: string }[] })
+  /** Real figures about how the product is measured, with their source. */
+  | (BlockBase & { type: 'measured'; items: { value: string; label: string }[]; source: string });
 
 export type Decision = {
   title: string;

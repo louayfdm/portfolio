@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import LogoStory from '../../components/LogoStory.astro';
+import Icon from '../../components/Icon.astro';
 import { LANGS, projects, locked, t, CONTACT } from '../../data/site';
 import { BRAND } from '../../data/icons';
 import type { Lang } from '../../data/types';
@@ -85,6 +86,24 @@ const fr = lang === 'fr';
               <p class="card__meta"><span class="card__kind">{p.kind}</span><span class="card__year">{p.start}</span></p>
             </div>
           </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="approach" class="wrap section" aria-labelledby="approach-title">
+    <h2 id="approach-title" class="sec-title">{s.approach.heading}</h2>
+    <p class="how__lead">{s.approach.lead}</p>
+    <dl class="how__nums">
+      {s.approach.nums.map((n) => <div class="how__num"><dt>{n.v}</dt><dd>{n.l}</dd></div>)}
+    </dl>
+    <ul class="how__grid">
+      {s.approach.pillars.map((pl) => (
+        <li class="how__card">
+          <span class="how__ico"><Icon name={pl.icon} /></span>
+          <h3>{pl.title}</h3>
+          <p>{pl.text}</p>
+          <a class="how__proof" href={`/${lang}/${pl.href}`}>{pl.proof}<Icon name="arrow-right" /></a>
         </li>
       ))}
     </ul>

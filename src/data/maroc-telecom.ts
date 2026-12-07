@@ -36,6 +36,34 @@ const en: Project = {
   hero: [{ img: 'mt/home', kind: 'desktop', alt: 'The new iam.ma and the MT Shop app in the red identity' }],
   blocks: [
     {
+      type: 'business',
+      heading: 'The business case',
+      icon: 'briefcase-business',
+      lead: 'Maroc Telecom wanted iam.ma to sell, not just present offers, and a shopping app of its own.',
+      goals: [
+        {
+          goal: 'Sell online',
+          design: 'The shop inside the site: every page ends on an action, and phones show “Add to cart” on the card.',
+          metric: 'Online sales',
+        },
+        {
+          goal: 'Make offers easy to compare',
+          design: 'One offer card for every product: name, price, the 2 or 3 facts that matter, one action.',
+          metric: 'Clicks from an offer to the cart',
+        },
+        {
+          goal: 'Finish more checkouts',
+          design: 'A shorter checkout: names split, ID type chosen from a list, the billing address reused for delivery.',
+          metric: 'Checkout completion',
+        },
+        {
+          goal: 'Launch in the new e& brand',
+          design: '8 core color variables, so the red identity reached every page and screen before launch.',
+          metric: 'Time to apply a brand change',
+        },
+      ],
+    },
+    {
       type: 'text',
       heading: 'Context',
       icon: 'target',
@@ -84,6 +112,26 @@ const en: Project = {
             { img: 'mt/app-home', kind: 'phone', alt: 'MT Shop home: search first, then categories' },
             { img: 'mt/app-smartphones', kind: 'phone', alt: 'MT Shop phones, with the monthly price under the cash price' },
           ],
+        },
+      ],
+    },
+    {
+      type: 'tradeoffs',
+      heading: 'Trade-offs',
+      icon: 'scale',
+      lead: 'Where the business and users pulled in different directions, and what we chose.',
+      items: [
+        {
+          title: 'The home banner',
+          asked: 'Room for several campaigns at the top of the home.',
+          needed: 'One clear message to act on.',
+          chose: 'One banner, clickable everywhere, instead of 3 visuals competing for attention.',
+        },
+        {
+          title: 'Phone prices',
+          asked: 'Sell phones with monthly payments.',
+          needed: 'To see the real price before deciding.',
+          chose: 'Both prices on every phone: the monthly amount and the cash price, with “Add to cart” on the card.',
         },
       ],
     },
@@ -164,6 +212,34 @@ const fr: Project = {
   hero: [{ img: 'mt/home', kind: 'desktop', alt: 'Le nouveau iam.ma et l’app MT Shop dans l’identité rouge' }],
   blocks: [
     {
+      type: 'business',
+      heading: 'Le cas business',
+      icon: 'briefcase-business',
+      lead: 'Maroc Telecom voulait que iam.ma vende, et pas seulement qu’il présente les offres, et une app d’achat à part entière.',
+      goals: [
+        {
+          goal: 'Vendre en ligne',
+          design: 'La boutique dans le site : chaque page finit sur une action, et les téléphones affichent « Ajouter au panier » sur la carte.',
+          metric: 'Ventes en ligne',
+        },
+        {
+          goal: 'Des offres faciles à comparer',
+          design: 'Une seule carte d’offre pour tous les produits : nom, prix, les 2 ou 3 infos qui comptent, une action.',
+          metric: 'Clics de l’offre au panier',
+        },
+        {
+          goal: 'Plus de commandes finalisées',
+          design: 'Un tunnel plus court : nom et prénom séparés, type de pièce d’identité dans une liste, adresse de facturation reprise pour la livraison.',
+          metric: 'Commandes menées à terme',
+        },
+        {
+          goal: 'Lancer avec la nouvelle marque e&',
+          design: '8 variables couleur principales, pour que l’identité rouge arrive sur chaque page et chaque écran avant le lancement.',
+          metric: 'Délai pour appliquer un changement de marque',
+        },
+      ],
+    },
+    {
       type: 'text',
       heading: 'Contexte',
       icon: 'target',
@@ -212,6 +288,26 @@ const fr: Project = {
             { img: 'mt/app-home', kind: 'phone', alt: 'Accueil MT Shop : la recherche d’abord, puis les catégories' },
             { img: 'mt/app-smartphones', kind: 'phone', alt: 'Téléphones dans MT Shop, avec le prix mensuel sous le prix comptant' },
           ],
+        },
+      ],
+    },
+    {
+      type: 'tradeoffs',
+      heading: 'Arbitrages',
+      icon: 'scale',
+      lead: 'Là où le business et les utilisateurs tiraient dans des directions différentes, et ce que nous avons choisi.',
+      items: [
+        {
+          title: 'La bannière d’accueil',
+          asked: 'De la place pour plusieurs campagnes en haut de l’accueil.',
+          needed: 'Un message clair, sur lequel agir.',
+          chose: 'Une seule bannière, cliquable partout, au lieu de 3 visuels qui se disputent l’attention.',
+        },
+        {
+          title: 'Le prix des téléphones',
+          asked: 'Vendre les téléphones avec un paiement mensuel.',
+          needed: 'Voir le vrai prix avant de décider.',
+          chose: 'Les 2 prix sur chaque téléphone : la mensualité et le prix comptant, avec « Ajouter au panier » sur la carte.',
         },
       ],
     },

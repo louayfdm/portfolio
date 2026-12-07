@@ -28,6 +28,34 @@ const en: Project = {
   hero: [{ img: 'omni/360', kind: 'desktop', alt: 'The business portal, the Hermes AI panel and the consumer app' }],
   blocks: [
     {
+      type: 'business',
+      heading: 'The business case',
+      icon: 'briefcase-business',
+      lead: 'Omniflow is a product Keyrus sells to operators. It has to win a deal in a demo, carry each client’s brand, and be run by the client’s own teams.',
+      goals: [
+        {
+          goal: 'Win deals in the demo',
+          design: 'A consumer app and a business portal ready to show, then to brand.',
+          metric: 'Time to a client demo',
+        },
+        {
+          goal: 'Carry any client’s brand',
+          design: 'Semantic tokens by role: a new brand changes values, not screens.',
+          metric: 'Time to rebrand an app',
+        },
+        {
+          goal: 'Clients run the app themselves',
+          design: 'The Control Tower: content, offers, prices, navigation and translations without a release.',
+          metric: 'Releases needed for content changes',
+        },
+        {
+          goal: 'Agents solve requests faster',
+          design: 'Omniflow 360 shows the full customer file, with Hermes AI beside it.',
+          metric: 'Time to handle a request',
+        },
+      ],
+    },
+    {
       type: 'text',
       heading: 'How the suite works',
       icon: 'boxes',
@@ -122,6 +150,26 @@ const en: Project = {
       ],
     },
     {
+      type: 'tradeoffs',
+      heading: 'Trade-offs',
+      icon: 'scale',
+      lead: 'Where the business and users pulled in different directions, and what we chose.',
+      items: [
+        {
+          title: '2 audiences, 1 product',
+          asked: 'One product for consumers and for companies.',
+          needed: 'Companies manage fleets of lines and pay invoices in bulk, not one line at a time.',
+          chose: 'One component system, with a business portal built for bulk tasks: lines filtered by team and status, invoices paid at once.',
+        },
+        {
+          title: 'Modules sold one by one',
+          asked: 'Sell each module on its own.',
+          needed: 'A suite that feels like one product.',
+          chose: 'Each module works alone, on the same components, navigation and back office.',
+        },
+      ],
+    },
+    {
       type: 'text',
       heading: 'Design tokens',
       icon: 'swatch-book',
@@ -140,6 +188,27 @@ const en: Project = {
         { img: 'omni/app-loyalty', kind: 'phone', alt: 'Loyalty: daily check-in and challenges' },
         { img: 'omni/app-shop', kind: 'phone', alt: 'Shop: content, devices, passes and events' },
       ],
+    },
+    {
+      type: 'measured',
+      heading: 'Measured',
+      icon: 'chart-line',
+      lead: 'What runs on the platform today.',
+      items: [
+        {
+          value: '2',
+          label: 'operator super apps built on it',
+        },
+        {
+          value: '15M+',
+          label: 'users on Max it, the largest',
+        },
+        {
+          value: '8',
+          label: 'markets on Max it',
+        },
+      ],
+      source: 'Source: Keyrus MEA client references.',
     },
     {
       type: 'result',
@@ -173,6 +242,34 @@ const fr: Project = {
   ],
   hero: [{ img: 'omni/360', kind: 'desktop', alt: 'Le portail entreprise, le panneau Hermes AI et l’app grand public' }],
   blocks: [
+    {
+      type: 'business',
+      heading: 'Le cas business',
+      icon: 'briefcase-business',
+      lead: 'Omniflow est un produit que Keyrus vend aux opérateurs. Il doit gagner un contrat en démo, porter la marque de chaque client, et être piloté par les équipes du client.',
+      goals: [
+        {
+          goal: 'Gagner des contrats en démo',
+          design: 'Une app grand public et un portail entreprise prêts à montrer, puis à habiller.',
+          metric: 'Délai pour une démo client',
+        },
+        {
+          goal: 'Porter la marque de n’importe quel client',
+          design: 'Des tokens sémantiques par rôle : une nouvelle marque change des valeurs, pas des écrans.',
+          metric: 'Délai pour rebrander une app',
+        },
+        {
+          goal: 'Les clients pilotent l’app eux-mêmes',
+          design: 'La Control Tower : contenus, offres, prix, navigation et traductions sans nouvelle version.',
+          metric: 'Versions nécessaires pour changer un contenu',
+        },
+        {
+          goal: 'Des conseillers plus rapides',
+          design: 'Omniflow 360 affiche le dossier client complet, avec Hermes AI à côté.',
+          metric: 'Temps de traitement d’une demande',
+        },
+      ],
+    },
     {
       type: 'text',
       heading: 'Comment fonctionne la suite',
@@ -268,6 +365,26 @@ const fr: Project = {
       ],
     },
     {
+      type: 'tradeoffs',
+      heading: 'Arbitrages',
+      icon: 'scale',
+      lead: 'Là où le business et les utilisateurs tiraient dans des directions différentes, et ce que nous avons choisi.',
+      items: [
+        {
+          title: '2 publics, 1 produit',
+          asked: 'Un seul produit pour les particuliers et les entreprises.',
+          needed: 'Les entreprises gèrent des flottes de lignes et paient leurs factures en lot, pas une ligne à la fois.',
+          chose: 'Un seul système de composants, avec un portail entreprise pensé pour les tâches en lot : lignes filtrées par équipe et par statut, factures payées d’un coup.',
+        },
+        {
+          title: 'Des modules vendus un par un',
+          asked: 'Vendre chaque module séparément.',
+          needed: 'Une suite qui ressemble à un seul produit.',
+          chose: 'Chaque module fonctionne seul, sur les mêmes composants, la même navigation et le même back office.',
+        },
+      ],
+    },
+    {
       type: 'text',
       heading: 'Design tokens',
       icon: 'swatch-book',
@@ -286,6 +403,27 @@ const fr: Project = {
         { img: 'omni/app-loyalty', kind: 'phone', alt: 'Fidélité : check-in quotidien et défis' },
         { img: 'omni/app-shop', kind: 'phone', alt: 'Boutique : contenus, appareils, pass et événements' },
       ],
+    },
+    {
+      type: 'measured',
+      heading: 'Mesuré',
+      icon: 'chart-line',
+      lead: 'Ce qui tourne sur la plateforme aujourd’hui.',
+      items: [
+        {
+          value: '2',
+          label: 'super apps d’opérateurs construites dessus',
+        },
+        {
+          value: '15M+',
+          label: 'utilisateurs sur Max it, la plus grande',
+        },
+        {
+          value: '8',
+          label: 'marchés sur Max it',
+        },
+      ],
+      source: 'Source : références clients Keyrus MEA.',
     },
     {
       type: 'result',

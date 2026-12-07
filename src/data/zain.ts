@@ -28,6 +28,34 @@ const en: Project = {
   hero: [{ img: 'zain/home', kind: 'phone', alt: 'The Zain Bahrain app in a hand, with the bill and quick actions' }],
   blocks: [
     {
+      type: 'business',
+      heading: 'The business case',
+      icon: 'briefcase-business',
+      lead: 'Zain Bahrain wanted to modernise its app and sell more inside it, and to let its business and marketing teams change it without waiting for developers.',
+      goals: [
+        {
+          goal: 'Sell more inside the app',
+          design: 'One payment flow for recharges, bills, passes, shop items and tickets. “Recharge & subscribe” tops up and buys in one step.',
+          metric: 'Purchase completion',
+        },
+        {
+          goal: 'Get bills paid on time',
+          design: 'Autopay in one tap, and the last-used payment method as the default.',
+          metric: 'On-time payments',
+        },
+        {
+          goal: 'Marketing moves without developers',
+          design: 'Home blocks, banners, alerts and payment methods set per segment from the Control Tower.',
+          metric: 'Time from idea to a live offer',
+        },
+        {
+          goal: 'One app for 3 customer segments',
+          design: 'Consumers, Business and High-end themes as variable modes of one component set.',
+          metric: 'Engagement per segment',
+        },
+      ],
+    },
+    {
       type: 'text',
       heading: 'The brief',
       icon: 'target',
@@ -102,6 +130,32 @@ const en: Project = {
       ],
     },
     {
+      type: 'tradeoffs',
+      heading: 'Trade-offs',
+      icon: 'scale',
+      lead: 'Where the business and users pulled in different directions, and what we chose.',
+      items: [
+        {
+          title: 'More offers on the home',
+          asked: 'More room for offers on the first screen.',
+          needed: 'A first screen that loads fast.',
+          chose: 'Horizontal banners, hot offers in a grid of 4, and 2 cards removed: more offers, fewer API calls.',
+        },
+        {
+          title: 'APIs not all ready',
+          asked: 'Every journey live in the first release.',
+          needed: 'One app that feels the same everywhere.',
+          chose: 'Native screens where the APIs were ready, web views elsewhere, with no visible switch.',
+        },
+        {
+          title: 'A premium tier',
+          asked: 'A distinct look for High-end customers.',
+          needed: 'To recognise Zain on every screen.',
+          chose: 'We created a black gradient, since the brand book had none for a premium tier.',
+        },
+      ],
+    },
+    {
       type: 'screens',
       heading: 'Shop and profile',
       icon: 'shopping-bag',
@@ -119,6 +173,27 @@ const en: Project = {
       lead: 'One component set with segment themes handled as variable modes rather than duplicated libraries.',
       paras: ['Gradients reference other colors, and the header artwork switches through a variable, so no component is duplicated for a segment.'],
       system: 'zain',
+    },
+    {
+      type: 'measured',
+      heading: 'Measured',
+      icon: 'chart-line',
+      lead: 'Zain owns its data. Every event is collected and ready to analyse within seconds.',
+      items: [
+        {
+          value: '200K',
+          label: 'events collected every day',
+        },
+        {
+          value: '15s',
+          label: 'from an event to analysis',
+        },
+        {
+          value: '50+',
+          label: 'customer journeys tracked end to end',
+        },
+      ],
+      source: 'Source: Keyrus MEA client references (Omniflow Data).',
     },
     {
       type: 'result',
@@ -153,6 +228,34 @@ const fr: Project = {
   ],
   hero: [{ img: 'zain/home', kind: 'phone', alt: 'L’app Zain Bahrain en main, avec la facture et les actions rapides' }],
   blocks: [
+    {
+      type: 'business',
+      heading: 'Le cas business',
+      icon: 'briefcase-business',
+      lead: 'Zain Bahrain voulait moderniser son app et vendre davantage dedans, et permettre à ses équipes business et marketing de la faire évoluer sans attendre les développeurs.',
+      goals: [
+        {
+          goal: 'Vendre plus dans l’app',
+          design: 'Un seul parcours de paiement pour recharges, factures, pass, boutique et billets. « Recharge & subscribe » recharge et achète en une étape.',
+          metric: 'Achats menés à terme',
+        },
+        {
+          goal: 'Des factures payées à temps',
+          design: 'Le paiement automatique en un geste, et le dernier moyen utilisé proposé par défaut.',
+          metric: 'Paiements à l’échéance',
+        },
+        {
+          goal: 'Le marketing avance sans développeurs',
+          design: 'Blocs de l’accueil, bannières, alertes et moyens de paiement réglés par segment depuis la Control Tower.',
+          metric: 'Délai entre l’idée et l’offre en ligne',
+        },
+        {
+          goal: 'Une app pour 3 segments de clients',
+          design: 'Thèmes Consumers, Business et High-end en modes de variables d’un seul jeu de composants.',
+          metric: 'Engagement par segment',
+        },
+      ],
+    },
     {
       type: 'text',
       heading: 'Le brief',
@@ -228,6 +331,32 @@ const fr: Project = {
       ],
     },
     {
+      type: 'tradeoffs',
+      heading: 'Arbitrages',
+      icon: 'scale',
+      lead: 'Là où le business et les utilisateurs tiraient dans des directions différentes, et ce que nous avons choisi.',
+      items: [
+        {
+          title: 'Plus d’offres sur l’accueil',
+          asked: 'Plus de place pour les offres sur le premier écran.',
+          needed: 'Un premier écran qui charge vite.',
+          chose: 'Bannières horizontales, offres phares en grille de 4, et 2 cartes retirées : plus d’offres, moins d’appels API.',
+        },
+        {
+          title: 'Des API pas toutes prêtes',
+          asked: 'Tous les parcours en ligne dès la première version.',
+          needed: 'Une app qui se ressemble partout.',
+          chose: 'Des écrans natifs là où les API étaient prêtes, des web views ailleurs, sans changement visible.',
+        },
+        {
+          title: 'Un niveau premium',
+          asked: 'Une apparence à part pour les clients High-end.',
+          needed: 'Reconnaître Zain sur chaque écran.',
+          chose: 'Nous avons créé un dégradé noir, la charte n’en prévoyant aucun pour un niveau premium.',
+        },
+      ],
+    },
+    {
       type: 'screens',
       heading: 'Boutique et profil',
       icon: 'shopping-bag',
@@ -245,6 +374,27 @@ const fr: Project = {
       lead: 'Un seul jeu de composants avec les thèmes de segments gérés comme des modes de variables, sans dupliquer la bibliothèque.',
       paras: ['Les dégradés font référence à d’autres couleurs et le motif de l’en-tête change par une variable : aucun composant n’est dupliqué pour un segment.'],
       system: 'zain',
+    },
+    {
+      type: 'measured',
+      heading: 'Mesuré',
+      icon: 'chart-line',
+      lead: 'Zain détient ses données. Chaque événement est collecté et prêt à analyser en quelques secondes.',
+      items: [
+        {
+          value: '200K',
+          label: 'événements collectés chaque jour',
+        },
+        {
+          value: '15 s',
+          label: 'entre un événement et son analyse',
+        },
+        {
+          value: '50+',
+          label: 'parcours clients suivis de bout en bout',
+        },
+      ],
+      source: 'Source : références clients Keyrus MEA (Omniflow Data).',
     },
     {
       type: 'result',
