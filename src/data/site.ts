@@ -64,18 +64,17 @@ export const t = {
     },
     approach: {
       heading: 'How I work',
-      lead: 'I start from the business goal, design the system around it, and make the product easy for the business to run.',
       nums: [
         { v: '6+', l: 'years in product design' },
-        { v: '15M+', l: 'users on Max it, an app I helped design' },
-        { v: '8', l: 'markets on one shared product' },
-        { v: '3', l: 'operators: Orange, Zain, Maroc Telecom' },
+        { v: '15M+', l: 'users on Max it' },
+        { v: '8', l: 'markets, one product' },
+        { v: '3', l: 'telecom operators' },
       ],
       pillars: [
-        { icon: 'briefcase-business', title: 'Business first', text: 'Each case study starts with the business goal and the metric a design should move, then the trade-offs between the business and its users.', proof: 'See the Max it case', href: 'work/max-it-orange/' },
-        { icon: 'layers-3', title: 'Systems that scale', text: 'One component set for 3 customer segments at Zain, one template behind 2 operator super apps with Omniflow. A new brand changes values, not screens.', proof: 'See the Zain case', href: 'work/zain-bahrain/' },
-        { icon: 'sliders-horizontal', title: 'Products the business runs', text: 'With one other designer, I designed the Control Tower: marketing and content teams change offers, banners and prices without a new release.', proof: 'See the Omniflow case', href: 'work/omniflow-cx-suite/' },
-        { icon: 'sparkles', title: 'AI in the product and the workflow', text: 'I led the design of Hermes AI in Omniflow 360 and designed Inscribe AI, a legal AI platform. Day to day, Claude helps me test logic and write UX copy, and Gemini helps me explore visual directions.', proof: 'See Inscribe AI', href: 'work/inscribe/' },
+        { icon: 'briefcase-business', title: 'Business first', text: 'Goals and metrics before screens.', href: 'work/max-it-orange/', proof: 'Max it' },
+        { icon: 'layers-3', title: 'Systems that scale', text: 'One system for many brands and markets.', href: 'work/zain-bahrain/', proof: 'Zain Bahrain' },
+        { icon: 'sliders-horizontal', title: 'Run by the business', text: 'Teams update the app without a release.', href: 'work/omniflow-cx-suite/', proof: 'Omniflow' },
+        { icon: 'sparkles', title: 'AI, built in', text: 'In the products I design and in my workflow.', href: 'work/inscribe/', proof: 'Inscribe AI' },
       ],
     },
     about: {
@@ -184,18 +183,17 @@ export const t = {
     },
     approach: {
       heading: 'Ma façon de travailler',
-      lead: 'Je pars de l’objectif business, je conçois le système autour, et je rends le produit simple à piloter pour le business.',
       nums: [
         { v: '6+', l: 'ans en product design' },
-        { v: '15M+', l: 'utilisateurs sur Max it, une app que j’ai contribué à concevoir' },
-        { v: '8', l: 'marchés sur un même produit' },
-        { v: '3', l: 'opérateurs : Orange, Zain, Maroc Telecom' },
+        { v: '15M+', l: 'utilisateurs sur Max it' },
+        { v: '8', l: 'marchés, un produit' },
+        { v: '3', l: 'opérateurs télécom' },
       ],
       pillars: [
-        { icon: 'briefcase-business', title: 'Le business d’abord', text: 'Chaque étude de cas part de l’objectif business et de l’indicateur qu’un design doit faire bouger, puis des arbitrages entre le business et ses utilisateurs.', proof: 'Voir le cas Max it', href: 'work/max-it-orange/' },
-        { icon: 'layers-3', title: 'Des systèmes qui tiennent à l’échelle', text: 'Un seul jeu de composants pour 3 segments de clients chez Zain, un seul template derrière 2 super apps d’opérateurs avec Omniflow. Une nouvelle marque change des valeurs, pas des écrans.', proof: 'Voir le cas Zain', href: 'work/zain-bahrain/' },
-        { icon: 'sliders-horizontal', title: 'Des produits pilotés par le business', text: 'Avec un autre designer, j’ai conçu la Control Tower : le marketing et les équipes contenu changent offres, bannières et prix sans nouvelle version.', proof: 'Voir le cas Omniflow', href: 'work/omniflow-cx-suite/' },
-        { icon: 'sparkles', title: 'L’IA dans le produit et dans ma méthode', text: 'J’ai dirigé le design de Hermes AI dans Omniflow 360 et conçu Inscribe AI, une plateforme d’IA juridique. Au quotidien, Claude m’aide à tester la logique et à écrire l’UX writing, et Gemini à explorer des pistes visuelles.', proof: 'Voir Inscribe AI', href: 'work/inscribe/' },
+        { icon: 'briefcase-business', title: 'Le business d’abord', text: 'Objectifs et indicateurs avant les écrans.', href: 'work/max-it-orange/', proof: 'Max it' },
+        { icon: 'layers-3', title: 'Des systèmes à l’échelle', text: 'Un système pour plusieurs marques et marchés.', href: 'work/zain-bahrain/', proof: 'Zain Bahrain' },
+        { icon: 'sliders-horizontal', title: 'Piloté par le business', text: 'Les équipes changent l’app sans nouvelle version.', href: 'work/omniflow-cx-suite/', proof: 'Omniflow' },
+        { icon: 'sparkles', title: 'L’IA intégrée', text: 'Dans les produits que je conçois et dans ma méthode.', href: 'work/inscribe/', proof: 'Inscribe AI' },
       ],
     },
     about: {

@@ -1,6 +1,8 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import Showcase from '../../../components/Showcase.astro';
+import BizCase from '../../../components/BizCase.astro';
+import TradeOffs from '../../../components/TradeOffs.astro';
 import Mini from '../../../components/Mini.astro';
 import Story from '../../../components/Story.astro';
 import System from '../../../components/System.astro';
@@ -253,36 +255,9 @@ const linkIcon = (k: string) => (k === 'appstore' ? BRAND.apple.path : k === 'go
                 </div>
               )}
 
-              {b.type === 'business' && (
-                <div class="biz">
-                  <div class="biz__head" aria-hidden="true"><span>{s.cs.goal}</span><span>{s.cs.answer}</span><span>{s.cs.moves}</span></div>
-                  <ol class="biz__rows">
-                    {b.goals.map((g) => (
-                      <li class="biz__row">
-                        <div class="biz__goal"><span class="biz__label">{s.cs.goal}</span><h3>{g.goal}</h3></div>
-                        <span class="biz__arrow" aria-hidden="true"><Icon name="arrow-right" /></span>
-                        <div class="biz__design"><span class="biz__label">{s.cs.answer}</span><p>{g.design}</p></div>
-                        <div class="biz__metric"><span class="biz__label">{s.cs.moves}</span><p><Icon name="chart-line" />{g.metric}</p></div>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              )}
+              {b.type === 'business' && <BizCase goals={b.goals} labels={{ goal: s.cs.goal, answer: s.cs.answer, moves: s.cs.moves }} uid={`${id}-bc`} />}
 
-              {b.type === 'tradeoffs' && (
-                <div class="trade">
-                  {b.items.map((t) => (
-                    <article class="trade__card">
-                      <h3>{t.title}</h3>
-                      <dl>
-                        <div class="trade__part"><dt><Icon name="briefcase-business" />{s.cs.asked}</dt><dd>{t.asked}</dd></div>
-                        <div class="trade__part"><dt><Icon name="users-round" />{s.cs.needed}</dt><dd>{t.needed}</dd></div>
-                        <div class="trade__part trade__part--chose"><dt><Icon name="scale" />{s.cs.chose}</dt><dd>{t.chose}</dd></div>
-                      </dl>
-                    </article>
-                  ))}
-                </div>
-              )}
+              {b.type === 'tradeoffs' && <TradeOffs items={b.items} labels={{ asked: s.cs.asked, needed: s.cs.needed, chose: s.cs.chose }} uid={`${id}-to`} />}
 
               {b.type === 'measured' && (
                 <div class="meas">

@@ -5,6 +5,8 @@
 const SITE = 'https://louaybenhassine.vercel.app';
 const TO = process.env.CONTACT_TO || 'louaybnh@gmail.com';
 const FROM = process.env.CONTACT_FROM || 'Louay Ben Hassine · Portfolio <onboarding@resend.dev>';
+// The mark travels inside the email (inline image, cid:mark), so it shows without loading anything from the site.
+const MARK = 'iVBORw0KGgoAAAANSUhEUgAAAJAAAAA8CAYAAACJmDMtAAAABmJLR0QA/wD/AP+gvaeTAAABDElEQVR4nO3cMWrDQBBA0TikduH7n9GFL+BUAfV/B6+i9ypVi0CfWSTWvr1ez/fXAvf74/Z3vWrNCVe+z4k1v1cswnUJiERAJAIiERDJz6dvgFnHN68JJhCJgEhsYf/c8YPhxHZmApEIiERAJAIiERCJt7ATmP4YWJhAJAIi2XoLu/LpwaOJE4mrmEAkAiLZegs7i52312kmEImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQyWlOJE4cCJ9Y82qnE00gEgGRLNvCpkf3zv/WvvNPj48mnpEJRCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASARE8gt1GTxXYzW5bAAAAABJRU5ErkJggg==';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -44,7 +46,7 @@ function render({ kind, name, email, company, subject, message, lang }) {
 <tr><td align="center" style="padding:40px 16px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
     <tr><td style="padding:0 4px 28px">
-      <a href="${SITE}/en/"><img src="${SITE}/img/mail/mark.png" width="72" height="30" alt="Louay Ben Hassine" style="display:block;border:0"></a>
+      <a href="${SITE}/en/" style="color:#F2F2EE;text-decoration:none"><img src="cid:mark" width="72" height="30" alt="LBH" style="display:block;border:0;color:#F2F2EE;font-size:14px;font-weight:700"></a>
     </td></tr>
     <tr><td style="background:#101010;border-radius:24px;padding:32px 28px">
       <div style="display:inline-block;padding:6px 12px;border-radius:999px;background:#1E1E1E;color:#9C9C96;font-size:12px;line-height:16px">${access ? 'Access request' : 'Contact form'}</div>
@@ -57,8 +59,8 @@ function render({ kind, name, email, company, subject, message, lang }) {
         </td>
       </tr></table>
     </td></tr>
-    <tr><td style="padding:24px 4px 0;font-size:12px;line-height:18px;color:#6B6B66">
-      Sent from <a href="${SITE}/en/" style="color:#9C9C96">louaybenhassine.vercel.app</a>. Replying to this email answers ${esc(email)}.
+    <tr><td style="padding:24px 4px 0;font-size:13px;line-height:20px;color:#9C9C96">
+      Sent from <a href="${SITE}/en/" style="color:#C9C9C3;text-decoration:underline">louaybenhassine.vercel.app</a>. Replying to this email answers <a href="mailto:${esc(email)}" style="color:#C9C9C3;text-decoration:underline">${esc(email)}</a>.
     </td></tr>
   </table>
 </td></tr></table>
@@ -101,7 +103,8 @@ export default async function handler(req, res) {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: FROM, to: [TO], reply_to: data.email, subject, html: render(data), text: text(data) }),
+      body: JSON.stringify({ from: FROM, to: [TO], reply_to: data.email, subject, html: render(data), text: text(data),
+        attachments: [{ filename: 'mark.png', content: MARK, content_id: 'mark' }] }),
     });
     if (!r.ok) { console.error('resend', r.status, await r.text()); return done(false, 502); }
     return done(true);

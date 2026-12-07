@@ -1,0 +1,60 @@
+---
+// The business case as a small diagram: pick a business goal on the left, read its flow on the right:
+// goal → design answer → the metric it should move. Without JavaScript every flow shows, one under the other.
+import Icon from './Icon.astro';
+interface Props { goals: { goal: string; design: string; metric: string }[]; labels: { goal: string; answer: string; moves: string }; uid: string }
+const { goals, labels, uid } = Astro.props;
+---
+<div class="bc" data-bc>
+  <div class="bc__tabs" role="tablist" aria-label={labels.goal}>
+    {goals.map((g, i) => (
+      <button class="bc__tab" type="button" role="tab" id={`${uid}-t${i}`} aria-controls={`${uid}-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+        <span class="bc__dot" aria-hidden="true"></span><span>{g.goal}</span>
+      </button>
+    ))}
+  </div>
+  <div class="bc__stage">
+    {goals.map((g, i) => (
+      <div class="bc__flow" role="tabpanel" id={`${uid}-p${i}`} aria-labelledby={`${uid}-t${i}`} data-on={i === 0 ? '' : undefined}>
+        <div class="bc__node">
+          <span class="bc__label"><Icon name="target" />{labels.goal}</span>
+          <p class="bc__goal">{g.goal}</p>
+        </div>
+        <span class="bc__link" aria-hidden="true"><i></i></span>
+        <div class="bc__node">
+          <span class="bc__label"><Icon name="pen-tool" />{labels.answer}</span>
+          <p>{g.design}</p>
+        </div>
+        <span class="bc__link" aria-hidden="true"><i></i></span>
+        <div class="bc__node bc__node--metric">
+          <span class="bc__label"><Icon name="chart-line" />{labels.moves}</span>
+          <p>{g.metric}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-bc]').forEach((bc) => {
+    bc.classList.add('is-js');
+    const tabs = [...bc.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const panels = [...bc.querySelectorAll<HTMLElement>('[role=tabpanel]')];
+    const pick = (i: number, focus = false) => {
+      tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; });
+      panels.forEach((p, j) => { if (i === j) p.setAttribute('data-on', ''); else p.removeAttribute('data-on'); });
+      if (focus) tabs[i].focus();
+      tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => pick(i));
+      t.addEventListener('keydown', (e) => {
+        const k = e.key;
+        const d = k === 'ArrowDown' || k === 'ArrowRight' ? 1 : k === 'ArrowUp' || k === 'ArrowLeft' ? -1 : 0;
+        if (d) { e.preventDefault(); pick((i + d + tabs.length) % tabs.length, true); }
+        if (k === 'Home') { e.preventDefault(); pick(0, true); }
+        if (k === 'End') { e.preventDefault(); pick(tabs.length - 1, true); }
+      });
+    });
+  });
+</script>

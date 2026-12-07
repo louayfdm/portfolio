@@ -91,24 +91,6 @@ const fr = lang === 'fr';
     </ul>
   </section>
 
-  <section id="approach" class="wrap section" aria-labelledby="approach-title">
-    <h2 id="approach-title" class="sec-title">{s.approach.heading}</h2>
-    <p class="how__lead">{s.approach.lead}</p>
-    <dl class="how__nums">
-      {s.approach.nums.map((n) => <div class="how__num"><dt>{n.v}</dt><dd>{n.l}</dd></div>)}
-    </dl>
-    <ul class="how__grid">
-      {s.approach.pillars.map((pl) => (
-        <li class="how__card">
-          <span class="how__ico"><Icon name={pl.icon} /></span>
-          <h3>{pl.title}</h3>
-          <p>{pl.text}</p>
-          <a class="how__proof" href={`/${lang}/${pl.href}`}>{pl.proof}<Icon name="arrow-right" /></a>
-        </li>
-      ))}
-    </ul>
-  </section>
-
   <section id="about" class="wrap section" aria-labelledby="about-title">
     <h2 id="about-title" class="sec-title">{s.about.heading}</h2>
     <div class="bento">
@@ -121,6 +103,9 @@ const fr = lang === 'fr';
         <p class="intro__big" data-words>{s.about.paras[0]}</p>
         <p class="intro__small">{s.about.paras[1]}</p>
         <p class="intro__small">{s.about.ai}</p>
+        <dl class="stats">
+          {s.approach.nums.map((n) => <div class="stats__item"><dt>{n.v}</dt><dd>{n.l}</dd></div>)}
+        </dl>
         <ul class="pills" aria-label={s.about.do}>{s.about.doList.map((x) => <li class="pill">{x}</li>)}</ul>
       </div>
 
@@ -141,6 +126,21 @@ const fr = lang === 'fr';
         <h3 class="tile__title">{s.about.clients}</h3>
         <ul class="logos">
           {clients.map((x) => <li><img src={`/img/logos/${x.img}.svg`} alt={x.name} loading="lazy" /></li>)}
+        </ul>
+      </div>
+
+      <div class="tile tile--how">
+        <h3 class="tile__title">{s.approach.heading}</h3>
+        <ul class="how">
+          {s.approach.pillars.map((pl) => (
+            <li>
+              <a class="how__item" href={`/${lang}/${pl.href}`}>
+                <span class="how__ico"><Icon name={pl.icon} /></span>
+                <span class="how__txt"><b>{pl.title}</b><span>{pl.text}</span></span>
+                <span class="how__proof">{pl.proof}<Icon name="arrow-up-right" /></span>
+              </a>
+            </li>
+          ))}
         </ul>
       </div>
 
