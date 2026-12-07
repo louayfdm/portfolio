@@ -10,6 +10,7 @@ import '../../../styles/lock.css';
 import Logo from '../../../components/Logo.astro';
 import Icon from '../../../components/Icon.astro';
 import { LANGS, t, CONTACT } from '../../../data/site';
+import { LOCK } from '../../../data/lock';
 import type { Lang } from '../../../data/types';
 
 export function getStaticPaths() {
@@ -22,11 +23,7 @@ const s = t[lang];
 const vaults = import.meta.glob('../../../vault/*.json', { eager: true, import: 'default' }) as Record<string, unknown>;
 const vault = vaults[`../../../vault/inscribe-${lang}.json`] ?? {};
 const site = Astro.site?.toString().replace(/\/$/, '') ?? '';
-const L = fr
-  ? { kind: 'Plateforme d’IA juridique', lead: 'Cette étude de cas est privée : le produit n’est pas encore en ligne. Entrez le mot de passe, ou demandez un accès.', label: 'Mot de passe', open: 'Ouvrir l’étude de cas', busy: 'Vérification…', bad: 'Ce mot de passe ne marche pas. Vérifiez-le et réessayez.', need: 'Pas de mot de passe ?', request: 'Demander un accès', show: 'Afficher le mot de passe', hide: 'Masquer le mot de passe', off: 'Votre navigateur ne peut pas ouvrir cette page. Essayez avec une version récente de Chrome, Safari, Firefox ou Edge.', nojs: 'Activez JavaScript pour ouvrir cette étude de cas.',
-      reqLead: 'Dites-moi qui vous êtes. Je vous envoie le mot de passe par e-mail.', name: 'Nom complet', email: 'E-mail professionnel', company: 'Entreprise', optional: 'facultatif', send: 'Envoyer la demande', sending: 'Envoi…', needName: 'Indiquez votre nom.', needEmail: 'Indiquez une adresse e-mail valide.', sentText: 'Demande envoyée. Je vous envoie le mot de passe à', have: 'Vous l’avez déjà ?', enter: 'Entrer le mot de passe', fail: 'La demande n’est pas partie. Écrivez-moi directement :', preview: 'L’aperçu Claude bloque l’envoi. Le formulaire envoie depuis le vrai site.', }
-  : { kind: 'Legal AI platform', lead: 'This case study is private: the product isn’t live yet. Enter the password, or request access.', label: 'Password', open: 'Open the case study', busy: 'Checking…', bad: 'That password doesn’t work. Check it and try again.', need: 'No password yet?', request: 'Request access', show: 'Show password', hide: 'Hide password', off: 'Your browser can’t open this page. Try a recent version of Chrome, Safari, Firefox or Edge.', nojs: 'Turn on JavaScript to open this case study.',
-      reqLead: 'Tell me who you are. I’ll email you the password.', name: 'Full name', email: 'Work email', company: 'Company', optional: 'optional', send: 'Send request', sending: 'Sending…', needName: 'Enter your name.', needEmail: 'Enter a valid email address.', sentText: 'Request sent. I’ll email the password to', have: 'Already have it?', enter: 'Enter the password', fail: 'The request didn’t go through. Email me directly:', preview: 'The Claude preview blocks sending. The form sends from the real site.', };
+const L = LOCK[lang];
 ---
 <!doctype html>
 <html lang={lang}>
@@ -39,7 +36,7 @@ const L = fr
     <link rel="canonical" href={`${site}/${lang}/work/inscribe/`} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#000000" />
-    <script is:inline>try { if (sessionStorage.getItem('inscribe-switch') && sessionStorage.getItem('inscribe-pass')) document.documentElement.classList.add('is-opening'); } catch (e) {}</script>
+    <script is:inline>try { if (sessionStorage.getItem('inscribe-switch') && (sessionStorage.getItem('inscribe-pass') || sessionStorage.getItem('inscribe-k-' + document.documentElement.lang))) document.documentElement.classList.add('is-opening'); } catch (e) {}</script>
   </head>
   <body class="lock" data-p="ins">
     <header class="lock__bar">
@@ -139,6 +136,15 @@ const L = fr
             .then(function (key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(v.iv) }, key, bytes(v.data)); })
             .then(function (plain) { return JSON.parse(new TextDecoder().decode(plain)); });
         };
+        // Opened from the password box on another page: that box already made the key (stored for this session
+        // as "salt|key"), so the page decrypts at once, without the slow key step.
+        var openRaw = function (raw) {
+          var v = getVault(), parts = (raw || '').split('|');
+          if (!v.data || parts[0] !== v.salt || !parts[1]) return Promise.reject(new Error('no key'));
+          return crypto.subtle.importKey('raw', bytes(parts[1]), 'AES-GCM', false, ['decrypt'])
+            .then(function (key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(v.iv) }, key, bytes(v.data)); })
+            .then(function (plain) { return JSON.parse(new TextDecoder().decode(plain)); });
+        };
         // The decrypted page replaces this one and runs its own scripts. Its screens come with it as data URLs.
         // A small listener goes in with it: following a link to the other language opens it without asking again.
         var keep = '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href*=\\"work/inscribe\\"]");if(a)try{sessionStorage.setItem("' + SWITCH + '","1")}catch(_){}},true)<\/script>';
@@ -148,7 +154,11 @@ const L = fr
             html = html.split('sealed-img/' + name + '.webp').join('data:image/webp;base64,' + pack.imgs[name]);
           });
           html = html.replace('</body>', keep + '</body>');
-          document.open(); document.write(html); document.close();
+          // Load the page's style files first, so it appears styled and measures its layout right.
+          var css = (html.match(/href="\/sealed\/[^"]+\.css"/g) || []).map(function (m) { return m.slice(6, -1); });
+          Promise.all(css.map(function (u) { return fetch(u).catch(function () {}); })).then(function () {
+            document.open(); document.write(html); document.close();
+          });
         };
         var label = go.querySelector('span'), idle = label.textContent;
         var busy = function (on) { go.disabled = on; label.textContent = on ? go.dataset.busy : idle; form.classList.toggle('is-busy', on); };
@@ -209,12 +219,13 @@ const L = fr
         });
 
         // Coming from the other language of the unlocked page: open straight away. Otherwise always ask.
-        var saved = store.get(KEY), switching = store.get(SWITCH);
+        var saved = store.get(KEY), switching = store.get(SWITCH), raw = store.get('inscribe-k-' + lang);
         store.del(SWITCH);
         var start = function () {
-          if (saved && switching && canDecrypt) {
+          if ((saved || raw) && switching && canDecrypt) {
             busy(true);
-            open(saved).then(show).catch(function () { busy(false); store.del(KEY); document.documentElement.classList.remove('is-opening'); input.focus(); });
+            openRaw(raw).catch(function () { return saved ? open(saved) : Promise.reject(new Error('no pass')); })
+              .then(show).catch(function () { busy(false); store.del(KEY); document.documentElement.classList.remove('is-opening'); input.focus(); });
           } else {
             document.documentElement.classList.remove('is-opening');
             input.focus({ preventScroll: true });

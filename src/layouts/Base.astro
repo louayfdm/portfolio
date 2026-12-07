@@ -2,6 +2,7 @@
 import '@fontsource-variable/archivo/wdth.css';
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
+import LockModal from '../components/LockModal.astro';
 import { t, CONTACT } from '../data/site';
 import { BRAND } from '../data/icons';
 import type { Lang } from '../data/types';
@@ -175,5 +176,6 @@ addEventListener('pageshow',function(e){if(e.persisted){t0=Date.now();user=false
     </script>
     <div class="edge" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <script>import '../scripts/fx.ts';</script>
+    <LockModal lang={lang} />
   </body>
 </html>

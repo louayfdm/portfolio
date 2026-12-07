@@ -27,8 +27,37 @@ if (!langs.length) {
 } else {
   const pass = process.env.INSCRIBE_KEY;
   if (!pass) { console.error('seal: set INSCRIBE_KEY to the password.'); process.exit(1); }
+  // The page's own style and script files are frozen next to it, in /sealed/ (kept in the repository):
+  // later builds rename their files, and the sealed page must never point to a file that is gone.
+  const frozen = [path.join(root, 'sealed'), ...(root === 'dist' ? [path.join('public', 'sealed')] : [])];
+  frozen.forEach((d) => { fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true }); });
+  const freeze = (html) => {
+    const todo = [...new Set(html.match(/\/_astro\/[\w.-]+\.\w+/g) || [])].map((x) => x.slice(8));
+    const done = new Set();
+    while (todo.length) {
+      const name = todo.pop();
+      if (done.has(name)) continue;
+      done.add(name);
+      const f = path.join(root, '_astro', name);
+      if (!fs.existsSync(f)) throw new Error(`seal: missing ${f}`);
+      let body = fs.readFileSync(f);
+      if (/\.(js|css)$/.test(name)) {
+        let txt = body.toString('utf8');
+        // JS chunks import each other with "./name.js"; CSS points to fonts with /_astro/name.
+        for (const m of txt.matchAll(/["'(]\.\/([\w.-]+\.\w+)["')]/g)) todo.push(m[1]);
+        for (const m of txt.matchAll(/\/_astro\/([\w.-]+\.\w+)/g)) todo.push(m[1]);
+        txt = txt.split('/_astro/').join('/sealed/');
+        body = Buffer.from(txt, 'utf8');
+      }
+      frozen.forEach((d) => fs.writeFileSync(path.join(d, name), body));
+    }
+    return html.split('/_astro/').join('/sealed/');
+  };
+  // A small check per language, made with the same key as the page: the password box on any page of the site
+  // can tell a right password from a wrong one without downloading the whole case study.
+  const check = {};
   for (const lang of langs) {
-    let html = fs.readFileSync(plainOf(lang), 'utf8');
+    let html = freeze(fs.readFileSync(plainOf(lang), 'utf8'));
     // Screens: any path ending in img/inscribe/<name>.webp, absolute (/img/…) or relative (../../../img/…).
     // Each screen is stored once, next to the page; the lock page puts them back as data URLs after decrypting.
     const imgs = {};
@@ -46,6 +75,9 @@ if (!langs.length) {
     const c = crypto.createCipheriv('aes-256-gcm', key, iv);
     const data = Buffer.concat([c.update(JSON.stringify({ html, imgs }), 'utf8'), c.final(), c.getAuthTag()]); // Web Crypto expects the tag at the end
     const vault = { v: 1, iter: ITER, salt: salt.toString('base64'), iv: iv.toString('base64'), data: data.toString('base64') };
+    const iv2 = crypto.randomBytes(12), c2 = crypto.createCipheriv('aes-256-gcm', key, iv2);
+    const ok = Buffer.concat([c2.update('inscribe-ok', 'utf8'), c2.final(), c2.getAuthTag()]);
+    check[lang] = { iter: ITER, salt: vault.salt, iv: iv2.toString('base64'), data: ok.toString('base64') };
     const json = JSON.stringify(vault);
     if (root === 'dist') fs.writeFileSync(path.join('src', 'vault', `${slug}-${lang}.json`), json);
     const shell = fs.readFileSync(shellOf(lang), 'utf8');
@@ -55,6 +87,8 @@ if (!langs.length) {
     fs.rmSync(path.dirname(plainOf(lang)), { recursive: true, force: true });
     console.log(`seal: ${lang} sealed (${n} screens inside, ${(data.length / 1024).toFixed(0)} KB encrypted).`);
   }
+  const checkJson = JSON.stringify(check);
+  frozen.forEach((d) => fs.writeFileSync(path.join(d, 'check.json'), checkJson));
 }
 // No screen of a confidential case study stays readable on the server.
 fs.rmSync(imgDir, { recursive: true, force: true });

@@ -106,7 +106,6 @@ const fr = lang === 'fr';
         <dl class="stats">
           {s.approach.nums.map((n) => <div class="stats__item"><dt>{n.v}</dt><dd>{n.l}</dd></div>)}
         </dl>
-        <ul class="pills" aria-label={s.about.do}>{s.about.doList.map((x) => <li class="pill">{x}</li>)}</ul>
       </div>
 
       <div class="tile tile--exp">
@@ -126,21 +125,6 @@ const fr = lang === 'fr';
         <h3 class="tile__title">{s.about.clients}</h3>
         <ul class="logos">
           {clients.map((x) => <li><img src={`/img/logos/${x.img}.svg`} alt={x.name} loading="lazy" /></li>)}
-        </ul>
-      </div>
-
-      <div class="tile tile--how">
-        <h3 class="tile__title">{s.approach.heading}</h3>
-        <ul class="how">
-          {s.approach.pillars.map((pl) => (
-            <li>
-              <a class="how__item" href={`/${lang}/${pl.href}`}>
-                <span class="how__ico"><Icon name={pl.icon} /></span>
-                <span class="how__txt"><b>{pl.title}</b><span>{pl.text}</span></span>
-                <span class="how__proof">{pl.proof}<Icon name="arrow-up-right" /></span>
-              </a>
-            </li>
-          ))}
         </ul>
       </div>
 

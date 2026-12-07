@@ -1,63 +1,25 @@
 ---
-// Trade-offs as a balance: what the business asked on one side, what users needed on the other,
-// both lines joining into what we chose. Several trade-offs: pick one with the pills above.
-// Without JavaScript every trade-off shows, one under the other.
+// Trade-offs as a decision log: every trade-off on one line, read left to right:
+// what the business asked, what users needed, and what we chose (highlighted). Stacks into cards on narrow screens.
 import Icon from './Icon.astro';
-interface Props { items: { title: string; asked: string; needed: string; chose: string }[]; labels: { asked: string; needed: string; chose: string }; uid: string }
-const { items, labels, uid } = Astro.props;
+interface Props { items: { title: string; asked: string; needed: string; chose: string }[]; labels: { asked: string; needed: string; chose: string; topic: string } }
+const { items, labels } = Astro.props;
 ---
-<div class="to" data-to>
-  {items.length > 1 && (
-    <div class="to__tabs" role="tablist">
-      {items.map((t, i) => (
-        <button class="to__tab" type="button" role="tab" id={`${uid}-t${i}`} aria-controls={`${uid}-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.title}</button>
-      ))}
-    </div>
-  )}
-  {items.map((t, i) => (
-    <div class="to__case" role={items.length > 1 ? 'tabpanel' : undefined} id={`${uid}-p${i}`} aria-labelledby={items.length > 1 ? `${uid}-t${i}` : undefined} data-on={i === 0 ? '' : undefined}>
-      <h3 class="to__title">{t.title}</h3>
-      <div class="to__sides">
-        <div class="to__side">
-          <span class="to__label"><span class="to__ico"><Icon name="briefcase-business" /></span>{labels.asked}</span>
-          <p>{t.asked}</p>
-        </div>
-        <span class="to__vs" aria-hidden="true"><Icon name="scale" /></span>
-        <div class="to__side">
-          <span class="to__label"><span class="to__ico"><Icon name="users-round" /></span>{labels.needed}</span>
-          <p>{t.needed}</p>
-        </div>
-      </div>
-      <svg class="to__join" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M25 0 C25 24 50 16 50 40" />
-        <path d="M75 0 C75 24 50 16 50 40" />
-      </svg>
-      <span class="to__stem" aria-hidden="true"></span>
-      <div class="to__chose">
-        <span class="to__label"><span class="to__ico"><Icon name="check" /></span>{labels.chose}</span>
-        <p>{t.chose}</p>
-      </div>
-    </div>
-  ))}
+<div class="dl">
+  <div class="dl__head" aria-hidden="true">
+    <span>{labels.topic}</span>
+    <span><Icon name="briefcase-business" />{labels.asked}</span>
+    <span><Icon name="users-round" />{labels.needed}</span>
+    <span><Icon name="check" />{labels.chose}</span>
+  </div>
+  <ul class="dl__rows">
+    {items.map((t) => (
+      <li class="dl__row">
+        <h3 class="dl__topic">{t.title}</h3>
+        <div class="dl__cell"><span class="dl__label"><Icon name="briefcase-business" />{labels.asked}</span><p>{t.asked}</p></div>
+        <div class="dl__cell"><span class="dl__label"><Icon name="users-round" />{labels.needed}</span><p>{t.needed}</p></div>
+        <div class="dl__cell dl__cell--chose"><span class="dl__label"><Icon name="check" />{labels.chose}</span><p>{t.chose}</p></div>
+      </li>
+    ))}
+  </ul>
 </div>
-
-<script>
-  document.querySelectorAll<HTMLElement>('[data-to]').forEach((to) => {
-    const tabs = [...to.querySelectorAll<HTMLButtonElement>('[role=tab]')];
-    if (!tabs.length) return;
-    to.classList.add('is-js');
-    const cases = [...to.querySelectorAll<HTMLElement>('.to__case')];
-    const pick = (i: number, focus = false) => {
-      tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; });
-      cases.forEach((c, j) => { if (i === j) c.setAttribute('data-on', ''); else c.removeAttribute('data-on'); });
-      if (focus) tabs[i].focus();
-    };
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => pick(i));
-      t.addEventListener('keydown', (e) => {
-        const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
-        if (d) { e.preventDefault(); pick((i + d + tabs.length) % tabs.length, true); }
-      });
-    });
-  });
-</script>

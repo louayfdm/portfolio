@@ -51,3 +51,6 @@
 .talk__form > .spot::before { display: none; }
 /* R10: About tiles and Reach blocks keep their fill on hover, only the stroke lights up */
 :is(.bento > .tile, .reach) > .spot::before { display: none; }
+
+/* The photo tile lights its edge like the other tiles: the ring sits above the photo. */
+.tile--photo > .spot { z-index: 4; }

@@ -8,3 +8,4 @@ dist/
 # (src/vault/*.json, made by scripts/seal.mjs) goes into the repository.
 public/img/inscribe/
 src/data/private/
+node_modules

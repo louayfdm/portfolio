@@ -42,7 +42,9 @@ function tileReveal() {
     ys = null;
     if (tr.dataset.kind === 'mix') {
       const wc = phs.find((p) => p.i === 0)!.el.offsetWidth;
-      const at: Record<string, [number, number]> = { '0': [0, -0.02], '1': [0.586, 0.06] };
+      // Phones overlap the browser's edges; side browsers (web-only products) sit further out, behind it.
+      const side = phs.some((p) => p.el.dataset.role === 'side');
+      const at: Record<string, [number, number]> = { '0': [0, -0.02], '1': side ? [0.5, 0.1] : [0.586, 0.06] };
       xs = phs.map(({ i }) => Math.sign(i) * at[Math.abs(i)][0] * wc);
       ys = phs.map(({ i }) => at[Math.abs(i)][1] * wc);
     } else xs = phs.map((_, k) => {
@@ -96,6 +98,8 @@ function tileReveal() {
   let rt = 0;
   addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(measure, 120); });
   document.fonts.ready.then(measure);
+  // The opened Inscribe page swaps in before its style file has loaded: measure again once everything is in.
+  if (document.readyState !== 'complete') addEventListener('load', measure, { once: true });
   measure();
 }
 

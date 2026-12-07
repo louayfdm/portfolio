@@ -63,18 +63,11 @@ export const t = {
       ],
     },
     approach: {
-      heading: 'How I work',
       nums: [
         { v: '6+', l: 'years in product design' },
         { v: '15M+', l: 'users on Max it' },
         { v: '8', l: 'markets, one product' },
         { v: '3', l: 'telecom operators' },
-      ],
-      pillars: [
-        { icon: 'briefcase-business', title: 'Business first', text: 'Goals and metrics before screens.', href: 'work/max-it-orange/', proof: 'Max it' },
-        { icon: 'layers-3', title: 'Systems that scale', text: 'One system for many brands and markets.', href: 'work/zain-bahrain/', proof: 'Zain Bahrain' },
-        { icon: 'sliders-horizontal', title: 'Run by the business', text: 'Teams update the app without a release.', href: 'work/omniflow-cx-suite/', proof: 'Omniflow' },
-        { icon: 'sparkles', title: 'AI, built in', text: 'In the products I design and in my workflow.', href: 'work/inscribe/', proof: 'Inscribe AI' },
       ],
     },
     about: {
@@ -146,7 +139,7 @@ export const t = {
       subject: 'New message from the portfolio',
     },
     footer: { line: 'Lead Product Designer', top: 'Back to top' },
-    cs: { goal: 'Business goal', answer: 'Design answer', moves: 'What it should move', asked: 'The business asked', needed: 'Users needed', chose: 'We chose', stats: 'In numbers', next: 'Next project', all: 'All work', reflection: 'What I learned', view: 'Open full screen', close: 'Close', contents: 'On this page', overview: 'Overview', live: 'Switch the customer segment', tokens: 'Values that change', read: 'Read the case study' },
+    cs: { topic: 'Trade-off', goal: 'Business goal', answer: 'Design answer', moves: 'What it should move', asked: 'The business asked', needed: 'Users needed', chose: 'We chose', stats: 'In numbers', next: 'Next project', all: 'All work', reflection: 'What I learned', view: 'Open full screen', close: 'Close', contents: 'On this page', overview: 'Overview', live: 'Switch the customer segment', tokens: 'Values that change', read: 'Read the case study' },
     notFound: { title: 'This page does not exist', back: 'Go to the home page' },
   },
   fr: {
@@ -182,18 +175,11 @@ export const t = {
       ],
     },
     approach: {
-      heading: 'Ma façon de travailler',
       nums: [
         { v: '6+', l: 'ans en product design' },
         { v: '15M+', l: 'utilisateurs sur Max it' },
         { v: '8', l: 'marchés, un produit' },
         { v: '3', l: 'opérateurs télécom' },
-      ],
-      pillars: [
-        { icon: 'briefcase-business', title: 'Le business d’abord', text: 'Objectifs et indicateurs avant les écrans.', href: 'work/max-it-orange/', proof: 'Max it' },
-        { icon: 'layers-3', title: 'Des systèmes à l’échelle', text: 'Un système pour plusieurs marques et marchés.', href: 'work/zain-bahrain/', proof: 'Zain Bahrain' },
-        { icon: 'sliders-horizontal', title: 'Piloté par le business', text: 'Les équipes changent l’app sans nouvelle version.', href: 'work/omniflow-cx-suite/', proof: 'Omniflow' },
-        { icon: 'sparkles', title: 'L’IA intégrée', text: 'Dans les produits que je conçois et dans ma méthode.', href: 'work/inscribe/', proof: 'Inscribe AI' },
       ],
     },
     about: {
@@ -265,7 +251,7 @@ export const t = {
       subject: 'Nouveau message depuis le portfolio',
     },
     footer: { line: 'Lead Product Designer', top: 'Haut de page' },
-    cs: { goal: 'Objectif business', answer: 'Réponse design', moves: 'Ce que ça doit faire bouger', asked: 'Le business demandait', needed: 'Les utilisateurs avaient besoin', chose: 'Nous avons choisi', stats: 'En chiffres', next: 'Projet suivant', all: 'Tous les projets', reflection: 'Ce que je retiens', view: 'Voir l’écran entier', close: 'Fermer', contents: 'Sur cette page', overview: 'Aperçu', live: 'Changer de segment client', tokens: 'Les valeurs qui changent', read: 'Lire l’étude de cas' },
+    cs: { topic: 'Arbitrage', goal: 'Objectif business', answer: 'Réponse design', moves: 'Ce que ça doit faire bouger', asked: 'Le business demandait', needed: 'Les utilisateurs avaient besoin', chose: 'Nous avons choisi', stats: 'En chiffres', next: 'Projet suivant', all: 'Tous les projets', reflection: 'Ce que je retiens', view: 'Voir l’écran entier', close: 'Fermer', contents: 'Sur cette page', overview: 'Aperçu', live: 'Changer de segment client', tokens: 'Les valeurs qui changent', read: 'Lire l’étude de cas' },
     notFound: { title: 'Cette page n’existe pas', back: 'Aller à l’accueil' },
   },
 };

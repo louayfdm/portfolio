@@ -68,7 +68,7 @@ const phonesNew = phoneScr.filter((x) => !isOld(x));
 const websNew = uniq.filter((x) => !tall(x) && !isOld(x));
 // A product with both a web side and a mobile side (Omniflow, Maroc Telecom) mixes browser and phone frames,
 // so it doesn't read as a mobile app only. Otherwise one kind of frame.
-const tileKind = p.tiles?.length ? 'web' : phonesNew.length >= 3 && websNew.length >= 3 ? 'mix' : phoneScr.length >= 4 ? 'phone' : 'web';
+const tileKind = p.tiles?.length ? 'mix' : phonesNew.length >= 3 && websNew.length >= 3 ? 'mix' : phoneScr.length >= 4 ? 'phone' : 'web';
 const tiles: { src: string; web: boolean; role?: string }[] = Array(tileKind === 'mix' ? 3 : 7);
 // Frame positions from left to right; the middle one (index 3) gets the project's first screen.
 const centreFirst = [3, 2, 4, 1, 5, 0, 6];
@@ -76,9 +76,17 @@ if (tileKind === 'mix') {
   // A clean lineup: the project's home page in a large browser, a phone on each side overlapping its edges.
   const heroWeb = tileSrc(p.hero?.[0]?.img ?? '');
   const main = websNew.find((x) => x === heroWeb) ?? websNew[0];
-  tiles[1] = { src: main, web: true, role: 'main' };
-  tiles[0] = { src: phonesNew[0], web: false, role: 'phone' };
-  tiles[2] = { src: phonesNew[1], web: false, role: 'phone' };
+  const own = p.tiles?.map(tileSrc).filter(Boolean) as string[] | undefined;
+  if (own?.length) {
+    // A web-only product (Inscribe): its main screen in a large browser, 2 more browsers behind it, one each side.
+    tiles[1] = { src: own[0], web: true, role: 'main' };
+    tiles[0] = { src: own[1] ?? own[0], web: true, role: 'side' };
+    tiles[2] = { src: own[2] ?? own[0], web: true, role: 'side' };
+  } else {
+    tiles[1] = { src: main, web: true, role: 'main' };
+    tiles[0] = { src: phonesNew[0], web: false, role: 'phone' };
+    tiles[2] = { src: phonesNew[1], web: false, role: 'phone' };
+  }
 } else {
   const shapePool = p.tiles?.length ? (p.tiles.map(tileSrc).filter(Boolean) as string[]) : tileKind === 'phone' ? phoneScr : uniq.filter((x) => !tall(x));
   const fresh = shapePool.filter((x) => !isOld(x));
@@ -255,9 +263,9 @@ const linkIcon = (k: string) => (k === 'appstore' ? BRAND.apple.path : k === 'go
                 </div>
               )}
 
-              {b.type === 'business' && <BizCase goals={b.goals} labels={{ goal: s.cs.goal, answer: s.cs.answer, moves: s.cs.moves }} uid={`${id}-bc`} />}
+              {b.type === 'business' && <BizCase goals={b.goals} labels={{ goal: s.cs.goal, answer: s.cs.answer, moves: s.cs.moves }} root={{ name: p.company, icon: p.icon }} />}
 
-              {b.type === 'tradeoffs' && <TradeOffs items={b.items} labels={{ asked: s.cs.asked, needed: s.cs.needed, chose: s.cs.chose }} uid={`${id}-to`} />}
+              {b.type === 'tradeoffs' && <TradeOffs items={b.items} labels={{ topic: s.cs.topic, asked: s.cs.asked, needed: s.cs.needed, chose: s.cs.chose }} />}
 
               {b.type === 'measured' && (
                 <div class="meas">

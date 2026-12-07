@@ -1,0 +1,171 @@
+---
+// Inscribe AI password box, opened in place over the current page (blurred behind it), instead of loading the
+// lock page. A link to the case study opens it. The password is checked here against a small file made with the
+// same key as the case study (/sealed/check.json, written by scripts/seal.mjs). When it is right, the key goes
+// into this session and the case study opens at once, without asking again.
+import '../styles/lock.css';
+import Icon from './Icon.astro';
+import { CONTACT } from '../data/site';
+import { LOCK } from '../data/lock';
+import type { Lang } from '../data/types';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = LOCK[lang];
+const fr = lang === 'fr';
+---
+<dialog class="lockm" id="lockm" data-p="ins" aria-labelledby="lm-title" data-bad={L.bad} data-off={L.off} data-fail={L.fail}>
+  <section class="lock__card">
+    <button class="lock__close" type="button" data-close aria-label={fr ? 'Fermer' : 'Close'} title={fr ? 'Fermer' : 'Close'}><Icon name="x" /></button>
+    <div class="lock__brand">
+      <img class="lock__icon" src="/img/logos/inscribe-app.svg" width="64" height="64" alt="" />
+      <span class="lock__badge"><Icon name="lock-keyhole" /></span>
+    </div>
+    <h2 id="lm-title" class="lock__title">Inscribe AI</h2>
+    <p class="lock__meta">{L.kind} · 2025</p>
+    <p class="lock__lead">{L.lead}</p>
+    <div class="lock__view" data-view="pass">
+      <form class="lock__form" id="lm-form" novalidate>
+        <label class="lock__label" for="lm-pass">{L.label}</label>
+        <div class="lock__field">
+          <input id="lm-pass" name="password" type="password" autocomplete="current-password" required aria-describedby="lm-msg" />
+          <button class="lock__eye" type="button" aria-pressed="false" aria-label={L.show} data-show={L.show} data-hide={L.hide}><Icon name="eye" /></button>
+        </div>
+        <p class="lock__msg" id="lm-msg" role="alert" aria-live="assertive"></p>
+        <button class="lock__go" type="submit" data-busy={L.busy}><span>{L.open}</span><Icon name="arrow-right" /></button>
+      </form>
+      <div class="lock__ask">
+        <span>{L.need}</span>
+        <button class="lock__switch" type="button" data-to="ask"><Icon name="user-round-plus" />{L.request}</button>
+      </div>
+    </div>
+    <div class="lock__view" data-view="ask" hidden>
+      <form class="lock__req" id="lm-req" novalidate data-mail={CONTACT.email} data-ok={L.sentText}>
+        <p class="lock__sub">{L.reqLead}</p>
+        <label class="lock__label" for="lm-name">{L.name}</label>
+        <input class="lock__input" id="lm-name" name="name" type="text" autocomplete="name" required data-msg={L.needName} />
+        <label class="lock__label" for="lm-email">{L.email}</label>
+        <input class="lock__input" id="lm-email" name="email" type="email" autocomplete="email" required data-msg={L.needEmail} />
+        <label class="lock__label" for="lm-company">{L.company} <small>{L.optional}</small></label>
+        <input class="lock__input" id="lm-company" name="company" type="text" autocomplete="organization" />
+        <input type="checkbox" name="botcheck" class="lock__trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <p class="lock__msg" id="lm-rmsg" role="alert" aria-live="assertive"></p>
+        <button class="lock__go" type="submit" data-busy={L.sending}><span>{L.send}</span><Icon name="send" /></button>
+      </form>
+      <div class="lock__ask">
+        <span>{L.have}</span>
+        <button class="lock__switch" type="button" data-to="pass"><Icon name="key-round" />{L.enter}</button>
+      </div>
+    </div>
+  </section>
+</dialog>
+
+<script>
+  const dlg = document.getElementById('lockm') as HTMLDialogElement | null;
+  // Not on the case study itself (locked or open): there the links between languages work as before.
+  if (dlg && typeof dlg.showModal === 'function' && !/\/work\/inscribe\/?$/.test(location.pathname)) {
+    const store = {
+      get: (k: string) => { try { return sessionStorage.getItem(k); } catch { return null; } },
+      set: (k: string, v: string) => { try { sessionStorage.setItem(k, v); } catch { /* private mode */ } },
+    };
+    const $ = <T extends HTMLElement>(s: string) => dlg.querySelector<T>(s)!;
+    const form = $<HTMLFormElement>('#lm-form'), input = $<HTMLInputElement>('#lm-pass'), msg = $<HTMLElement>('#lm-msg');
+    const go = form.querySelector<HTMLButtonElement>('.lock__go')!, label = go.querySelector('span')!, idle = label.textContent || '';
+    const say = (el: HTMLElement, text: string) => { el.textContent = text; el.classList.add('is-on'); };
+    const calm = (el: HTMLElement) => { el.textContent = ''; el.classList.remove('is-on', 'is-ok'); };
+    let target = '', check: Promise<Record<string, { iter: number; salt: string; iv: string; data: string }>> | null = null;
+    const getCheck = () => (check ??= fetch('/sealed/check.json').then((r) => { if (!r.ok) throw new Error('check'); return r.json(); }).catch((e) => { check = null; throw e; }));
+    const bytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const b64 = (buf: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+
+    const views = [...dlg.querySelectorAll<HTMLElement>('.lock__view')];
+    const showView = (name: string) => {
+      views.forEach((v) => { v.hidden = v.dataset.view !== name; });
+      dlg.querySelector<HTMLInputElement>(`.lock__view[data-view="${name}"] input:not([tabindex="-1"])`)?.focus();
+    };
+    dlg.querySelectorAll<HTMLElement>('[data-to]').forEach((b) => b.addEventListener('click', () => showView(b.dataset.to!)));
+
+    const close = () => { dlg.classList.remove('is-in'); setTimeout(() => dlg.close(), 180); };
+    $('[data-close]').addEventListener('click', close);
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); }); // a click on the blurred page closes it
+    dlg.addEventListener('close', () => document.documentElement.classList.remove('lockm-open'));
+
+    const open = (href: string) => {
+      target = href;
+      calm(msg); input.value = ''; input.removeAttribute('aria-invalid'); showView('pass');
+      document.documentElement.classList.add('lockm-open');
+      dlg.showModal();
+      requestAnimationFrame(() => dlg.classList.add('is-in'));
+      input.focus();
+      getCheck().catch(() => {}); // ready by the time the password is typed
+      const pre = document.createElement('link'); pre.rel = 'prefetch'; pre.href = href; document.head.append(pre);
+    };
+    document.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest?.('a[href*="/work/inscribe/"]') as HTMLAnchorElement | null;
+      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      open(a.getAttribute('href')!);
+    });
+
+    const eye = form.querySelector<HTMLButtonElement>('.lock__eye')!;
+    eye.addEventListener('click', () => {
+      const on = input.type === 'password';
+      input.type = on ? 'text' : 'password';
+      eye.setAttribute('aria-pressed', String(on));
+      eye.setAttribute('aria-label', on ? eye.dataset.hide! : eye.dataset.show!);
+      input.focus();
+    });
+    input.addEventListener('input', () => { input.removeAttribute('aria-invalid'); calm(msg); });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pass = input.value;
+      if (!pass) { input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
+      if (!(window.crypto && crypto.subtle)) { say(msg, dlg.dataset.off!); return; }
+      const lang = (target.match(/^\/(en|fr)\//) || [])[1] || document.documentElement.lang;
+      go.disabled = true; label.textContent = go.dataset.busy!; form.classList.add('is-busy');
+      try {
+        const c = (await getCheck())[lang];
+        const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+        const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: bytes(c.salt), iterations: c.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+        const ok = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(c.iv) }, key, bytes(c.data)));
+        if (ok !== 'inscribe-ok') throw new Error('bad');
+        store.set('inscribe-pass', pass);
+        store.set('inscribe-switch', '1');
+        store.set(`inscribe-k-${lang}`, `${c.salt}|${b64(await crypto.subtle.exportKey('raw', key))}`);
+        location.href = target;
+      } catch {
+        go.disabled = false; label.textContent = idle; form.classList.remove('is-busy');
+        input.setAttribute('aria-invalid', 'true'); say(msg, dlg.dataset.bad!); input.select();
+      }
+    });
+
+    // Request access, same as on the lock page: the form stays, a short line confirms it.
+    const req = $<HTMLFormElement>('#lm-req'), rmsg = $<HTMLElement>('#lm-rmsg');
+    const rgo = req.querySelector<HTMLButtonElement>('.lock__go')!, rlabel = rgo.querySelector('span')!, ridle = rlabel.textContent || '';
+    const need = [...req.querySelectorAll<HTMLInputElement>('input[required]')];
+    req.querySelectorAll<HTMLInputElement>('.lock__input').forEach((i) => i.addEventListener('input', () => { i.removeAttribute('aria-invalid'); calm(rmsg); }));
+    req.addEventListener('submit', async (e) => {
+      e.preventDefault(); calm(rmsg);
+      const bad = need.find((i) => !i.value.trim() || !i.checkValidity());
+      if (bad) { bad.setAttribute('aria-invalid', 'true'); say(rmsg, bad.dataset.msg!); bad.focus(); return; }
+      if (req.querySelector<HTMLInputElement>('.lock__trap')!.checked) return;
+      const name = $<HTMLInputElement>('#lm-name').value.trim(), email = $<HTMLInputElement>('#lm-email').value.trim(), company = $<HTMLInputElement>('#lm-company').value.trim();
+      rgo.disabled = true; rlabel.textContent = rgo.dataset.busy!;
+      try {
+        const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'access', lang: document.documentElement.lang, name, email, company }) });
+        const res = await r.json().catch(() => ({ ok: false }));
+        if (!r.ok || !res.ok) throw new Error('send');
+        req.reset(); rmsg.innerHTML = '';
+        const ico = document.createElement('span'); ico.className = 'lock__okico'; ico.setAttribute('aria-hidden', 'true');
+        ico.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+        const t = document.createElement('span'); const b = document.createElement('b'); b.textContent = email;
+        t.append(`${req.dataset.ok} `, b, '.'); rmsg.append(ico, t); rmsg.classList.add('is-on', 'is-ok');
+      } catch {
+        rmsg.innerHTML = ''; rmsg.append(`${dlg.dataset.fail} `);
+        const a = document.createElement('a'); a.href = `mailto:${req.dataset.mail}`; a.textContent = req.dataset.mail!; rmsg.append(a);
+        rmsg.classList.add('is-on');
+      } finally { rgo.disabled = false; rlabel.textContent = ridle; }
+    });
+  }
+</script>
