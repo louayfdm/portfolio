@@ -7,7 +7,7 @@ The owner is not a developer. Explain in plain French, do the technical work you
 - Bilingual: English (default) at `/en/`, French at `/fr/`. Root `/` always opens English.
 - Content lives in `src/data/*.ts` (one object per language). Layout in `src/pages/[lang]/`, `src/layouts/Base.astro`, `src/components/` (Showcase, Story, System, Inspect, LogoStory, Icon, Logo). Styles: `global.css` imports `parts.css`, `home.css`, `cs.css`.
 - Images in `public/img/<project>/<name>.webp`, phone screens as `<name>-scr.webp` (720×1621). Sizes in `img-meta.json`. No lightbox: screens are not clickable. Real library components are SVG exports in `public/img/ds-svg/` (one file per mode), listed in `src/data/inspect.ts`.
-- Contact form: a plain Web3Forms form (POST to api.web3forms.com, key in `src/data/site.ts` `CONTACT.web3formsKey` = 6e29d7a8-76c1-470c-a87f-8d08f0311677, `redirect` set to /<lang>/thanks/). JS only checks the fields. The claude.ai preview blocks it (its CSP has `form-action 'none'` and `connect-src 'self'`), so in the preview the form shows a short note; test sending on the local or live site.
+- Contact form and the Inscribe access request: both POST JSON to `/api/contact` (Vercel function, `api/contact.js`), which sends one branded email (black, Archivo, the mark, a Reply button) through Resend to louaybnh@gmail.com with the visitor as reply-to. Needs `RESEND_API_KEY` in Vercel (Louay adds it himself; never paste keys). After sending, the form stays on screen: fields clear and a short line with a check confirms it. No thanks page. Sender is onboarding@resend.dev until Louay owns a domain.
 
 ## Who he is
 Louay Ben Hassine, Lead Product Designer at Keyrus MEA, Tunis. 6+ years. Mobile apps, web platforms, design systems.
@@ -48,8 +48,8 @@ Education: Professional Master’s in Media Engineering (ISAMM, 2020) and Applie
 - Design systems (`src/components/System.astro` + `Inspect.astro`): real library components exported as SVG on a Figma-like canvas: switch the mode (Zain: Consumers, Business, High-end, never “VIP”; Max it: Light, Dark; Maroc Telecom: previous and new identity), Max it only adds Atoms / Molecules / Organism. Hover or tap a layer for a small floating note: colour variable names (+ hex), text style, radius or spacing only when they are tokens. The note floats over the canvas so nothing moves. Max it uses the “Unpaid” bill card (27524:16284 in the Max it DS file). Keep each component's real corner radius.
 - Every page opens at the top (script in `Base.astro`, also guards against hosts that restore scroll).
 
-## Workflow
-- Do not push to GitHub until Louay gives final approval. Until he says so, update only the claude.ai preview (artifact); copy to D:\LOUAY\Portfolio only when he asks.
-- Keep a copy of the source in the outputs folder after each round, so a new session never has to rebuild it from the preview.
-- Preview upload: send every changed page, the new CSS and every new file in `assets/` (JS chunks included) and `img/`; a missing JS chunk silently breaks the page's interactions.
-- Louay previews locally with `Voir-le-site.bat` (runs `npm run dev -- --open`).
+## Workflow (since 04/12/2026, the site is live)
+- Live site: https://louaybenhassine.vercel.app (Vercel project `portfolio`, GitHub louayfdm/portfolio, branch `main`).
+- Each round: change the code, push to the `preview` branch, send Louay the Vercel test link. Push to `main` only when he says it is approved.
+- No claude.ai artifact preview and no copy to his PC unless he asks (GitHub Desktop keeps his PC up to date).
+- Private Inscribe sources (`src/data/private/`, `public/img/inscribe/`) are not in the repository: copy them from the outputs folder or his PC. Re-sealing needs the password, which he gives in the chat; never write it in a file.

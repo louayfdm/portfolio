@@ -20,7 +20,6 @@ export const locked = (lang: Lang): Locked[] => [
 export const CONTACT = {
   email: 'louaybnh@gmail.com',
   linkedin: 'https://www.linkedin.com/in/louaybnh',
-  web3formsKey: '6e29d7a8-76c1-470c-a87f-8d08f0311677',
 };
 
 // Real token values from the Zain design system file (Colors collection).
@@ -114,7 +113,6 @@ export const t = {
       copyDone: 'Copied',
       cvLabel: 'Download my CV',
       sentTo: 'Thanks. Your message is sent, I’ll reply by email.',
-      again: 'Send another message',
       needName: 'Add your name.',
       needEmail: 'Add a valid email so I can reply.',
       name: 'Your name',
@@ -134,7 +132,6 @@ export const t = {
     },
     footer: { line: 'Lead Product Designer', top: 'Back to top' },
     cs: { stats: 'In numbers', next: 'Next project', all: 'All work', reflection: 'What I learned', view: 'Open full screen', close: 'Close', contents: 'On this page', overview: 'Overview', live: 'Switch the customer segment', tokens: 'Values that change', read: 'Read the case study' },
-    thanks: { title: 'Message sent', text: 'Thanks. I’ll reply by email.', back: 'Back to the portfolio' },
     notFound: { title: 'This page does not exist', back: 'Go to the home page' },
   },
   fr: {
@@ -220,7 +217,6 @@ export const t = {
       copyDone: 'Copié',
       cvLabel: 'Télécharger mon CV',
       sentTo: 'Merci. Votre message est envoyé, je vous réponds par e-mail.',
-      again: 'Envoyer un autre message',
       needName: 'Indiquez votre nom.',
       needEmail: 'Indiquez un e-mail valide pour que je puisse répondre.',
       name: 'Votre nom',
@@ -240,7 +236,6 @@ export const t = {
     },
     footer: { line: 'Lead Product Designer', top: 'Haut de page' },
     cs: { stats: 'En chiffres', next: 'Projet suivant', all: 'Tous les projets', reflection: 'Ce que je retiens', view: 'Voir l’écran entier', close: 'Fermer', contents: 'Sur cette page', overview: 'Aperçu', live: 'Changer de segment client', tokens: 'Les valeurs qui changent', read: 'Lire l’étude de cas' },
-    thanks: { title: 'Message envoyé', text: 'Merci. Je vous réponds par e-mail.', back: 'Retour au portfolio' },
     notFound: { title: 'Cette page n’existe pas', back: 'Aller à l’accueil' },
   },
 };

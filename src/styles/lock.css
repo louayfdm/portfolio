@@ -18,7 +18,7 @@
 .lock__title { margin: 0; font-size: clamp(32px, 4vw, 40px); font-weight: 750; font-stretch: 112%; letter-spacing: -0.03em; line-height: 1.05; }
 .lock__meta { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
 .lock__lead { margin: 20px 0 28px; font-size: 17px; line-height: 1.5; color: var(--ink); }
-.lock__view[hidden], .lock__req[hidden], .lock__sent[hidden] { display: none; }
+.lock__view[hidden], .lock__req[hidden] { display: none; }
 .is-opening .lock__main { visibility: hidden; }
 .lock__sub { margin: 0 0 20px; font-size: 16px; line-height: 1.5; color: var(--muted); }
 .lock__label small { font-weight: 400; color: var(--muted); }
@@ -33,12 +33,6 @@
 .lock__switch .ico { width: 18px; height: 18px; }
 .lock__switch:hover { text-decoration-thickness: 2px; }
 .lock__switch:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
-.lock__sent { padding: 8px 0 4px; outline: none; }
-.lock__check { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 16px; border-radius: 50%; background: var(--accent); color: #fff; }
-.lock__check .ico { width: 24px; height: 24px; stroke-width: 2.6; }
-.lock__senttitle { margin: 0; font-size: 22px; font-weight: 700; }
-.lock__senttext { margin: 6px 0 0; font-size: 16px; line-height: 1.5; color: var(--muted); }
-.lock__senttext b { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
 .lock__label { display: block; margin-bottom: 8px; font-size: 15px; font-weight: 600; }
 .lock__field { position: relative; }
 .lock__field input { width: 100%; height: 54px; padding: 0 54px 0 18px; border: 2px solid transparent; border-radius: 14px; background: var(--soft); color: var(--ink); font: inherit; font-size: 17px; letter-spacing: .02em; outline: none; transition: border-color .2s var(--ease-out), background-color .2s var(--ease-out); }
@@ -63,3 +57,11 @@
 .lock__mail .ico { width: 18px; height: 18px; }
 .lock__mail:hover { text-decoration-thickness: 2px; }
 .lock .ico { flex: none; }
+
+/* Request sent: a short line under the button, the form stays. */
+.lock__msg.is-ok { display: flex; align-items: flex-start; gap: 10px; color: var(--ink); animation: okIn .35s var(--ease) both; }
+.lock__msg.is-ok b { font-weight: 600; overflow-wrap: anywhere; }
+.lock__okico { flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 999px; background: var(--accent); color: #fff; }
+.lock__okico svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes okIn { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .lock__msg.is-ok { animation: none; } }

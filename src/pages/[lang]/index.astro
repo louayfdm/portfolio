@@ -160,29 +160,23 @@ const fr = lang === 'fr';
   <section id="contact" class="wrap section" aria-labelledby="contact-title">
     <h2 id="contact-title" class="sec-title">{s.contact.heading}</h2>
     <div class="talk">
-      <form class="talk__form" action="https://api.web3forms.com/submit" method="POST" novalidate data-ok={c.sentTo} data-err={c.error} data-sending={c.sending} data-thanks={`/${lang}/thanks/`} data-preview={c.preview}>
-        <input type="hidden" name="access_key" value={CONTACT.web3formsKey} />
-        <input type="hidden" name="subject" value={c.subject} />
-        <input type="hidden" name="redirect" value="" />
-        <input type="hidden" name="from_name" value="Portfolio" />
+      <form class="talk__form" action="/api/contact" method="POST" novalidate data-ok={c.sentTo} data-err={c.error} data-sending={c.sending} data-preview={c.preview}>
+        <input type="hidden" name="kind" value="contact" />
+        <input type="hidden" name="lang" value={lang} />
         <input type="checkbox" name="botcheck" class="vh" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <p class="talk__lead">{c.lead}</p>
         <div class="talk__pair">
           <label class="talk__field"><span class="talk__label">{c.nameLabel}</span><input class="talk__input" name="name" type="text" autocomplete="name" required data-msg={c.needName} /></label>
           <label class="talk__field"><span class="talk__label">{c.emailLabel}</span><input class="talk__input" name="email" type="email" autocomplete="email" required data-msg={c.needEmail} /></label>
         </div>
-        <label class="talk__field"><span class="talk__label">{c.subjectLabel} <small>{c.subjectHint}</small></span><input class="talk__input talk__opt" name="Subject" type="text" /></label>
+        <label class="talk__field"><span class="talk__label">{c.subjectLabel} <small>{c.subjectHint}</small></span><input class="talk__input talk__opt" name="subject" type="text" /></label>
         <label class="talk__field"><span class="talk__label">{c.messageLabel}</span><textarea class="talk__input" name="message" rows="5" required data-msg={c.needMessage}></textarea></label>
         <p class="talk__error" role="alert" hidden></p>
         <div class="talk__actions">
           <button class="btn" type="submit"><span class="btn__label">{c.send}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" /></svg></button>
           
         </div>
-        <div class="talk__done" hidden tabindex="-1">
-          <span class="talk__check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
-          <p>{c.sentTo}</p>
-          <button class="btn btn--line" type="button" data-again>{c.again}</button>
-        </div>
+        <p class="talk__ok" role="status" aria-live="polite" hidden><span class="talk__okico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span data-ok-text></span></p>
       </form>
 
       <aside class="talk__side" aria-label={c.direct2}>
@@ -248,36 +242,42 @@ const fr = lang === 'fr';
       });
     });
 
-    // Contact form: a plain Web3Forms form. The page only checks the fields; the browser sends the form,
-    // and Web3Forms sends the visitor back to the thanks page. The claude.ai preview blocks form posts.
+    // Contact form: sent to /api/contact (Resend). The visitor stays on the form; a short line confirms it.
     const form = document.querySelector<HTMLFormElement>('.talk__form');
     if (form) {
       const err = form.querySelector<HTMLElement>('.talk__error')!;
-      const done = form.querySelector<HTMLElement>('.talk__done')!;
+      const ok = form.querySelector<HTMLElement>('.talk__ok')!;
+      const okText = ok.querySelector<HTMLElement>('[data-ok-text]')!;
       const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
       const label = btn.querySelector('.btn__label')!;
-      const back = form.querySelector<HTMLInputElement>('input[name=redirect]');
-      if (back) back.value = new URL(form.dataset.thanks!, location.href).href;
+      const idle = label.textContent || '';
       const preview = /claudeusercontent\.com$|claude\.ai$/.test(location.hostname);
-      const showError = (text: string) => { err.textContent = text; err.hidden = false; };
+      const mail = (form.dataset.err || '').match(/\S+@\S+\.[a-z]+/i)?.[0] || '';
+      const showError = (text: string) => { ok.hidden = true; err.textContent = text; err.hidden = false; };
       const inputs = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('.talk__input:not(.talk__opt)')];
-      inputs.forEach((i) => i.addEventListener('input', () => { i.removeAttribute('aria-invalid'); err.hidden = true; }));
-      form.addEventListener('submit', (e) => {
+      form.querySelectorAll('.talk__input').forEach((i) => i.addEventListener('input', () => { i.removeAttribute('aria-invalid'); err.hidden = true; ok.hidden = true; }));
+      if (new URLSearchParams(location.search).get('sent') === '1') { okText.textContent = form.dataset.ok!; ok.hidden = false; }
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
         const bad = inputs.find((i) => !i.checkValidity() || !i.value.trim());
-        if (bad) { e.preventDefault(); bad.setAttribute('aria-invalid', 'true'); showError(bad.dataset.msg!); bad.focus(); return; }
-        if (preview) { e.preventDefault(); showError(form.dataset.preview!); return; }
-        err.hidden = true;
-        btn.disabled = true;
-        label.textContent = form.dataset.sending!;
-      });
-      addEventListener('pageshow', () => { btn.disabled = false; label.textContent = btn.dataset.label || label.textContent; });
-      btn.dataset.label = label.textContent || '';
-      form.querySelector('[data-again]')?.addEventListener('click', () => {
-        form.reset();
-        form.classList.remove('is-sent');
-        done.hidden = true;
-        err.hidden = true;
-        form.querySelector<HTMLInputElement>('.talk__input')?.focus();
+        if (bad) { bad.setAttribute('aria-invalid', 'true'); showError(bad.dataset.msg!); bad.focus(); return; }
+        if (preview) { showError(form.dataset.preview!); return; }
+        err.hidden = true; ok.hidden = true;
+        btn.disabled = true; label.textContent = form.dataset.sending!;
+        const data = Object.fromEntries(new FormData(form) as any);
+        try {
+          const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+          const res = await r.json().catch(() => ({ ok: false }));
+          if (!r.ok || !res.ok) throw new Error('send');
+          form.reset();
+          okText.textContent = form.dataset.ok!.replace('{email}', String(data.email));
+          ok.hidden = false;
+        } catch {
+          showError(form.dataset.err!);
+          if (mail) { err.textContent = form.dataset.err!.replace(mail, ''); const a = document.createElement('a'); a.href = `mailto:${mail}`; a.textContent = mail; err.append(a); }
+        } finally {
+          btn.disabled = false; label.textContent = idle;
+        }
       });
     }
   </script>

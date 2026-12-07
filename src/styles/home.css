@@ -238,16 +238,6 @@ textarea.talk__input { resize: vertical; min-height: 150px; line-height: 1.5; }
 .talk__error { display: grid; justify-items: start; gap: 14px; color: #FF8A80; font-size: 16px; }
 .talk__error[hidden] { display: none; }
 .talk__error .btn { color: var(--ink); }
-.talk__done { position: absolute; inset: 0; background: var(--paper); display: grid; place-content: center; justify-items: center; text-align: center; gap: 20px; padding: 32px; }
-.talk__done[hidden] { display: none; }
-.talk__done p { font-size: clamp(22px, 2.2vw, 32px); letter-spacing: -0.02em; max-width: 24ch; font-weight: 500; }
-.talk__done:focus { outline: none; }
-.talk__check { width: 72px; height: 72px; border-radius: 999px; background: var(--ink); color: var(--bg); display: grid; place-items: center; }
-.talk__check svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; }
-.is-sent .talk__check { animation: pop .5s var(--ease) both; }
-.is-sent .talk__check svg { animation: draw .5s var(--ease) .25s forwards; }
-@keyframes pop { from { transform: scale(.4); opacity: 0; } }
-@keyframes draw { to { stroke-dashoffset: 0; } }
 .talk__side { align-self: start; background: var(--paper); border-radius: 28px; padding: clamp(24px, 2.6vw, 40px); display: grid; gap: 10px; align-content: start; }
 .talk__sidetitle { font-size: 15px; font-weight: 600; color: var(--muted); margin-bottom: 10px; }
 /* 3 cards: a grey thumbnail, the text, then an outlined icon button (the top bar's grey stroke).
@@ -393,3 +383,12 @@ textarea.talk__input { resize: vertical; min-height: 150px; line-height: 1.5; }
 .card__cover--locked .card__wordmark { width: 38%; height: auto; object-fit: contain; transition: transform .8s var(--ease); }
 .card__link:hover .card__cover--locked .card__wordmark { transform: scale(1.04); }
 .card__tag--lock svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+
+/* Sent: a short confirmation under the button; the form stays where it is. */
+.talk__ok { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 15px; line-height: 1.4; color: var(--ink); animation: okIn .35s var(--ease) both; }
+.talk__ok[hidden] { display: none; }
+.talk__okico { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 999px; background: var(--ink); color: var(--bg); }
+.talk__okico svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes okIn { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .talk__ok { animation: none; } }

@@ -24,9 +24,9 @@ const vault = vaults[`../../../vault/inscribe-${lang}.json`] ?? {};
 const site = Astro.site?.toString().replace(/\/$/, '') ?? '';
 const L = fr
   ? { kind: 'Plateforme d’IA juridique', lead: 'Cette étude de cas est privée : le produit n’est pas encore en ligne. Entrez le mot de passe, ou demandez un accès.', label: 'Mot de passe', open: 'Ouvrir l’étude de cas', busy: 'Vérification…', bad: 'Ce mot de passe ne marche pas. Vérifiez-le et réessayez.', need: 'Pas de mot de passe ?', request: 'Demander un accès', show: 'Afficher le mot de passe', hide: 'Masquer le mot de passe', off: 'Votre navigateur ne peut pas ouvrir cette page. Essayez avec une version récente de Chrome, Safari, Firefox ou Edge.', nojs: 'Activez JavaScript pour ouvrir cette étude de cas.',
-      reqLead: 'Dites-moi qui vous êtes. Je vous envoie le mot de passe par e-mail.', name: 'Nom complet', email: 'E-mail professionnel', company: 'Entreprise', optional: 'facultatif', send: 'Envoyer la demande', sending: 'Envoi…', needName: 'Indiquez votre nom.', needEmail: 'Indiquez une adresse e-mail valide.', sentTitle: 'Demande envoyée', sentText: 'Je vous envoie le mot de passe à', have: 'Vous l’avez déjà ?', enter: 'Entrer le mot de passe', fail: 'La demande n’est pas partie. Écrivez-moi directement :', preview: 'L’aperçu Claude bloque l’envoi. Le formulaire envoie depuis le vrai site.', subject: 'Demande d’accès Inscribe AI' }
+      reqLead: 'Dites-moi qui vous êtes. Je vous envoie le mot de passe par e-mail.', name: 'Nom complet', email: 'E-mail professionnel', company: 'Entreprise', optional: 'facultatif', send: 'Envoyer la demande', sending: 'Envoi…', needName: 'Indiquez votre nom.', needEmail: 'Indiquez une adresse e-mail valide.', sentText: 'Demande envoyée. Je vous envoie le mot de passe à', have: 'Vous l’avez déjà ?', enter: 'Entrer le mot de passe', fail: 'La demande n’est pas partie. Écrivez-moi directement :', preview: 'L’aperçu Claude bloque l’envoi. Le formulaire envoie depuis le vrai site.', }
   : { kind: 'Legal AI platform', lead: 'This case study is private: the product isn’t live yet. Enter the password, or request access.', label: 'Password', open: 'Open the case study', busy: 'Checking…', bad: 'That password doesn’t work. Check it and try again.', need: 'No password yet?', request: 'Request access', show: 'Show password', hide: 'Hide password', off: 'Your browser can’t open this page. Try a recent version of Chrome, Safari, Firefox or Edge.', nojs: 'Turn on JavaScript to open this case study.',
-      reqLead: 'Tell me who you are. I’ll email you the password.', name: 'Full name', email: 'Work email', company: 'Company', optional: 'optional', send: 'Send request', sending: 'Sending…', needName: 'Enter your name.', needEmail: 'Enter a valid email address.', sentTitle: 'Request sent', sentText: 'I’ll email the password to', have: 'Already have it?', enter: 'Enter the password', fail: 'The request didn’t go through. Email me directly:', preview: 'The Claude preview blocks sending. The form sends from the real site.', subject: 'Inscribe AI access request' };
+      reqLead: 'Tell me who you are. I’ll email you the password.', name: 'Full name', email: 'Work email', company: 'Company', optional: 'optional', send: 'Send request', sending: 'Sending…', needName: 'Enter your name.', needEmail: 'Enter a valid email address.', sentText: 'Request sent. I’ll email the password to', have: 'Already have it?', enter: 'Enter the password', fail: 'The request didn’t go through. Email me directly:', preview: 'The Claude preview blocks sending. The form sends from the real site.', };
 ---
 <!doctype html>
 <html lang={lang}>
@@ -72,7 +72,7 @@ const L = fr
           </div>
         </div>
         <div class="lock__view" data-view="ask" hidden>
-          <form class="lock__req" id="lock-req" novalidate data-key={CONTACT.web3formsKey} data-subject={L.subject} data-mail={CONTACT.email}>
+          <form class="lock__req" id="lock-req" novalidate data-mail={CONTACT.email} data-ok={L.sentText}>
             <p class="lock__sub">{L.reqLead}</p>
             <label class="lock__label" for="req-name">{L.name}</label>
             <input class="lock__input" id="req-name" name="name" type="text" autocomplete="name" required data-msg={L.needName} />
@@ -84,11 +84,6 @@ const L = fr
             <p class="lock__msg" id="req-msg" role="alert" aria-live="assertive"></p>
             <button class="lock__go" type="submit" data-busy={L.sending}><span>{L.send}</span><Icon name="send" /></button>
           </form>
-          <div class="lock__sent" hidden tabindex="-1">
-            <span class="lock__check" aria-hidden="true"><Icon name="check" /></span>
-            <p class="lock__senttitle">{L.sentTitle}</p>
-            <p class="lock__senttext">{L.sentText} <b data-sent-to></b>.</p>
-          </div>
           <div class="lock__ask">
             <span>{L.have}</span>
             <button class="lock__switch" type="button" data-to="pass"><Icon name="key-round" />{L.enter}</button>
@@ -177,41 +172,40 @@ const L = fr
           });
         });
 
-        // Request access: name and email go to my inbox (Web3Forms), with the visitor's email as reply-to.
+        // Request access: name and email go to my inbox (/api/contact, Resend), with the visitor's email as reply-to.
+        // The form stays where it is; a short line under the button confirms it.
         var req = document.getElementById('lock-req');
         var rmsg = document.getElementById('req-msg');
-        var sent = document.querySelector('.lock__sent');
         var rgo = req.querySelector('.lock__go'), rlabel = rgo.querySelector('span'), ridle = rlabel.textContent;
         var need = [].slice.call(req.querySelectorAll('input[required]'));
-        need.forEach(function (i) { i.addEventListener('input', function () { i.removeAttribute('aria-invalid'); rmsg.classList.remove('is-on'); }); });
+        var calm = function () { rmsg.classList.remove('is-on', 'is-ok'); rmsg.textContent = ''; };
+        [].slice.call(req.querySelectorAll('.lock__input')).forEach(function (i) { i.addEventListener('input', function () { i.removeAttribute('aria-invalid'); calm(); }); });
         var isPreview = /claudeusercontent\.com$|claude\.ai$/.test(location.hostname);
         req.addEventListener('submit', function (e) {
           e.preventDefault();
+          calm();
           var badField = need.find(function (i) { return !i.value.trim() || !i.checkValidity(); });
           if (badField) { badField.setAttribute('aria-invalid', 'true'); say(rmsg, badField.dataset.msg); badField.focus(); return; }
           if (req.querySelector('.lock__trap').checked) return;
           if (isPreview) { say(rmsg, preview); return; }
           var name = document.getElementById('req-name').value.trim(), email = document.getElementById('req-email').value.trim(), company = document.getElementById('req-company').value.trim();
           rgo.disabled = true; rlabel.textContent = rgo.dataset.busy;
-          fetch('https://api.web3forms.com/submit', {
+          fetch('/api/contact', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({
-              access_key: req.dataset.key,
-              subject: req.dataset.subject + ': ' + name + (company ? ' (' + company + ')' : ''),
-              from_name: 'Portfolio',
-              name: name, email: email, company: company || '-',
-              message: 'Access request for the Inscribe AI case study (' + lang.toUpperCase() + ' page). Reply to this email with the password.',
-            }),
-          }).then(function (r) { return r.json(); }).then(function (res) {
-            if (!res.success) throw new Error('no');
-            req.hidden = true; sent.querySelector('[data-sent-to]').textContent = email; sent.hidden = false; sent.focus();
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ kind: 'access', lang: lang, name: name, email: email, company: company }),
+          }).then(function (r) { return r.json().then(function (res) { if (!r.ok || !res.ok) throw new Error('no'); }); }).then(function () {
+            req.reset();
+            rmsg.innerHTML = '';
+            var ico = document.createElement('span'); ico.className = 'lock__okico'; ico.setAttribute('aria-hidden', 'true');
+            ico.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+            var t = document.createElement('span'); t.append(req.dataset.ok + ' '); var b = document.createElement('b'); b.textContent = email; t.append(b, '.');
+            rmsg.append(ico, t); rmsg.classList.add('is-on', 'is-ok');
           }).catch(function () {
-            rgo.disabled = false; rlabel.textContent = ridle;
             rmsg.innerHTML = ''; rmsg.append(fail + ' ');
             var a = document.createElement('a'); a.href = 'mailto:' + req.dataset.mail; a.textContent = req.dataset.mail; rmsg.append(a);
             rmsg.classList.add('is-on');
-          });
+          }).then(function () { rgo.disabled = false; rlabel.textContent = ridle; });
         });
 
         // Coming from the other language of the unlocked page: open straight away. Otherwise always ask.
