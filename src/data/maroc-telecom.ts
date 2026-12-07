@@ -19,7 +19,7 @@ const en: Project = {
   ink: '#FFFFFF',
   year: '2024',
   title: 'Website and app',
-  summary: 'Turning iam.ma into a commercial storefront and rolling out the e& red identity across web and app. I worked on the bid, the scoping and the final design, then led the rollout of the new brand.',
+  summary: 'Turning iam.ma from a showcase into a store, and launching MT Shop, Maroc Telecom’s shopping app. I worked on the bid, the scoping and the final design, then led the rollout of the e& red identity.',
   card: 'The new iam.ma and the MT Shop app: plans, fibre, phones and entertainment.',
   tags: ['E-commerce', 'Website and app', 'Rebrand'],
   cover: [{ img: 'mt/home', kind: 'desktop', alt: 'New iam.ma home page' }],
@@ -39,7 +39,7 @@ const en: Project = {
       type: 'text',
       heading: 'Context',
       icon: 'target',
-      lead: 'Maroc Telecom wanted iam.ma to sell directly, not just present offers.',
+      lead: 'Maroc Telecom wanted iam.ma to sell, not just present offers: plans, fibre, phones and entertainment bought on the page that presents them.',
       paras: ['The brief: one site for every audience, built for small screens first and merged with the online shop, plus a new shopping app.'],
       points: [
         { icon: 'users', title: '4 audiences', text: 'Individuals, professionals, businesses and the group in one site.' },
@@ -135,7 +135,7 @@ const en: Project = {
       type: 'result',
       heading: 'Result',
       icon: 'flag',
-      lead: 'iam.ma relaunched and MT Shop went live in the new identity.',
+      lead: 'iam.ma now sells online, and MT Shop went live in the new identity.',
       items: [
         { icon: 'globe', title: 'iam.ma relaunched', text: 'Individuals, professionals, businesses and the group in one site, with the shop inside.' },
         { icon: 'store', title: 'MT Shop live', text: 'Available on the App Store.' },
@@ -153,7 +153,7 @@ const fr: Project = {
   kind: 'Site web et app',
   title: 'Site web et app',
   year: '2024',
-  summary: 'Faire de iam.ma un véritable canal de vente et déployer l’identité rouge e& sur le web et l’app. J’ai travaillé sur l’appel d’offres, le cadrage et le design final, puis dirigé le déploiement de la nouvelle marque.',
+  summary: 'Faire de iam.ma une boutique, et plus seulement une vitrine, et lancer MT Shop, l’app d’achat de Maroc Telecom. J’ai travaillé sur l’appel d’offres, le cadrage et le design final, puis dirigé le déploiement de l’identité rouge e&.',
   card: 'Le nouveau iam.ma et l’app MT Shop : forfaits, fibre, téléphones et divertissement.',
   tags: ['E-commerce', 'Site et app', 'Rebranding'],
   meta: [
@@ -167,7 +167,7 @@ const fr: Project = {
       type: 'text',
       heading: 'Contexte',
       icon: 'target',
-      lead: 'Maroc Telecom voulait que iam.ma permette de convertir et d’acheter, au-delà de la simple présentation des offres.',
+      lead: 'Maroc Telecom voulait que iam.ma vende, et pas seulement qu’il présente les offres : forfaits, fibre, téléphones et divertissement s’achètent sur la page qui les présente.',
       paras: ['Le brief : un seul site pour tous les publics, pensé d’abord pour les petits écrans et fusionné avec la boutique en ligne, plus une nouvelle app d’achat.'],
       points: [
         { icon: 'users', title: '4 publics', text: 'Particuliers, professionnels, entreprises et groupe dans un seul site.' },
@@ -263,7 +263,7 @@ const fr: Project = {
       type: 'result',
       heading: 'Résultat',
       icon: 'flag',
-      lead: 'iam.ma relancé et MT Shop en ligne avec la nouvelle identité.',
+      lead: 'iam.ma vend désormais en ligne, et MT Shop est en ligne avec la nouvelle identité.',
       items: [
         { icon: 'globe', title: 'iam.ma relancé', text: 'Particuliers, professionnels, entreprises et groupe dans un seul site, avec la boutique intégrée.' },
         { icon: 'store', title: 'MT Shop en ligne', text: 'Disponible sur l’App Store.' },

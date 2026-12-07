@@ -33,13 +33,13 @@ export const t = {
   en: {
     meta: {
       title: 'Louay Ben Hassine, Lead Product Designer',
-      description: 'Louay Ben Hassine, Lead Product Designer. Mobile apps, web platforms and design systems.',
+      description: 'Louay Ben Hassine, Lead Product Designer for telco, fintech and marketplace products: super apps, wallets, e-commerce and design systems.',
     },
     nav: { work: 'Work', systems: 'Systems', about: 'About', contact: 'Contact', cta: 'Get in touch', switch: 'Français', switchLabel: 'Lire en français', skip: 'Skip to content', home: 'Louay Ben Hassine, home' },
     hero: {
       h1a: 'Louay Ben Hassine',
       h1b: 'Lead Product Designer',
-      lead: 'I design products that stay simple as they grow.',
+      lead: 'I design telco, fintech and marketplace products that stay simple as they grow.',
       facts: ['6+ years in product design', 'Keyrus MEA, Tunis', 'Operators across the Middle East and Africa'],
       primary: 'See the work',
       secondary: 'Download CV',
@@ -73,7 +73,7 @@ export const t = {
       clients: 'Clients',
       clientsText: 'Orange, Zain, Maroc Telecom',
       do: 'What I do',
-      doList: ['Product design', 'Design systems', 'Design leadership', 'Workshops', 'UX writing', 'Engineering handoff'],
+      doList: ['Telco super apps', 'Wallets and payments', 'Marketplaces and e-commerce', 'Design systems', 'Design leadership', 'Engineering handoff'],
       exp: 'Experience',
       expList: [
         { role: 'Lead Product Designer', org: 'Keyrus MEA', when: '2021–present' },
@@ -137,13 +137,13 @@ export const t = {
   fr: {
     meta: {
       title: 'Louay Ben Hassine, Lead Product Designer',
-      description: 'Louay Ben Hassine, Lead Product Designer. Apps mobiles, plateformes web et design systems.',
+      description: 'Louay Ben Hassine, Lead Product Designer pour les produits télécom, fintech et marketplace : super apps, wallets, e-commerce et design systems.',
     },
     nav: { work: 'Projets', systems: 'Systèmes', about: 'À propos', contact: 'Contact', cta: 'Me contacter', switch: 'English', switchLabel: 'Read in English', skip: 'Aller au contenu', home: 'Louay Ben Hassine, accueil' },
     hero: {
       h1a: 'Louay Ben Hassine',
       h1b: 'Lead Product Designer',
-      lead: 'Je conçois des produits qui restent simples en grandissant.',
+      lead: 'Je conçois des produits télécom, fintech et marketplace qui restent simples en grandissant.',
       facts: ['Plus de 6 ans en product design', 'Keyrus MEA, Tunis', 'Opérateurs au Moyen-Orient et en Afrique'],
       primary: 'Voir les projets',
       secondary: 'Télécharger le CV',
@@ -177,7 +177,7 @@ export const t = {
       clients: 'Clients',
       clientsText: 'Orange, Zain, Maroc Telecom',
       do: 'Ce que je fais',
-      doList: ['Product design', 'Design systems', 'Direction design', 'Ateliers', 'UX writing', 'Passation dev'],
+      doList: ['Super apps télécom', 'Wallets et paiements', 'Marketplaces et e-commerce', 'Design systems', 'Direction design', 'Passation dev'],
       exp: 'Expérience',
       expList: [
         { role: 'Lead Product Designer', org: 'Keyrus MEA', when: '2021–aujourd’hui' },

@@ -21,9 +21,9 @@ const en: Project = {
   ink: '#000000',
   year: '2022 to 2023',
   title: 'Super app',
-  summary: 'One core product across 8 markets. I designed the marketplace and the flows shared across the app.',
-  card: 'Account, Orange Money and a marketplace in one app, one core product for eight markets.',
-  tags: ['Super app', 'Marketplace', 'Accessibility'],
+  summary: 'Orange’s super app for 15M+ users in 8 markets: the line, the Orange Money wallet and a marketplace in one app. I designed the marketplace and the flows shared across the app.',
+  card: 'Line, wallet and marketplace in one app, for 15M+ users in 8 markets.',
+  tags: ['Super app', 'Wallet', 'Marketplace'],
   cover: [{ img: 'maxit/welcome-light', kind: 'phone', alt: 'Max it home' }],
   markets: {
     title: 'Live in',
@@ -41,7 +41,7 @@ const en: Project = {
   role: 'Product Designer',
   meta: [
     { label: 'Role', value: 'Product designer, marketplace and shared flows' },
-    { label: 'Team', value: 'Lead designer, product designers, art director, motion and graphic designers' },
+    { label: 'Scale', value: '15M+ users, 8 markets in the Middle East and Africa' },
     { label: 'Client', value: 'Orange Middle East and Africa, with Keyrus' },
   ],
   hero: [{ img: 'maxit/welcome-light', kind: 'phone', alt: 'Max it home with services, quick actions and the marketplace' }],
@@ -50,7 +50,7 @@ const en: Project = {
       type: 'text',
       heading: 'Context',
       icon: 'split',
-      lead: 'Customers previously split tasks across three apps—My Orange for line management, Orange Money for payments, and My Place (a web view) for services. Max it brings them together into one native app.',
+      lead: 'Orange’s telco and wallet services were split across 3 apps: My Orange for the line, Orange Money for payments, My Place (a web view) for services. Journeys did not match, and some high-value services still ran on USSD and SMS. Max it puts the whole Orange offer in one native app.',
       story: {
         kind: 'merge',
         imgs: ['maxit/old-my-orange', 'maxit/old-orange-money', 'maxit/old-my-place'],
@@ -64,7 +64,7 @@ const en: Project = {
       type: 'text',
       heading: 'Constraints', map: true,
       icon: 'puzzle',
-      lead: 'Three clear priorities from day one: help users discover services without overwhelming them, give them a reason to return daily, and keep journeys consistent across markets.',
+      lead: '3 business goals from day one: help people find services without overwhelming them, give them a reason to open the app every day, and keep journeys the same in every market.',
       points: [
         { icon: 'globe', title: '8 markets', text: 'The full app in 6 countries, the marketplace only in Morocco and Egypt. Each country adapts its menu.' },
         { icon: 'gauge', title: 'Slow networks', text: 'Many customers browse on connections that make heavy screens painful.' },
@@ -80,7 +80,7 @@ const en: Project = {
         {
           tags: ['Marketplace', 'My scope'],
           title: 'Native marketplace instead of a web view',
-          paras: ['My part of the app. The marketplace moved from a web view to a native module: services, gift cards, events with ticketing and telecom offers. Countries that sell phones plug their e-shop into one of its menus.'],
+          paras: ['My part of the app. The marketplace moved from a web view to a native module: services, gift cards, events with ticketing and telecom offers. Countries that sell phones plug their e-shop into one of its menus. For Orange, services, gift cards and tickets became sellable in the app people already open to check their balance.'],
           shots: [{ img: 'maxit/marketplace', kind: 'phone', alt: 'Max it marketplace: services, gift cards, events and offers' }],
         },
         {
@@ -99,7 +99,7 @@ const en: Project = {
           tags: ['Mini-programs'],
           title: 'Mini-programs inside Max it for partner services',
           paras: ['Partner and Orange services were built, or converted, as mini-programs that run natively inside Max it, on the model Tencent made common in WeChat. They have no tab of their own: they open from the quick actions on the home, My Line or Orange Money, next to the task they serve.'],
-          bullets: ['Not a web view and not another app: the customer closes it and is back in Max it.', 'Built with the Max it components, so every service looks like Orange.'],
+          bullets: ['Not a web view and not another app: the customer closes it and is back in Max it.', 'Built with the Max it components, so every service looks like Orange.', 'Partners reach Max it users without building an app of their own.'],
           shots: [{ img: 'maxit/mini-energies', kind: 'phone', alt: 'Orange Energies, a mini-program inside Max it' }],
         },
         {
@@ -146,12 +146,12 @@ const en: Project = {
       type: 'result',
       heading: 'Result',
       icon: 'flag',
-      lead: 'One shared core powering Max it across 8 markets.',
+      lead: 'One shared core that now serves 15M+ users in 8 markets.',
       items: [
         { icon: 'rocket', title: 'First launch', text: 'The core product went live first in Côte d’Ivoire and Cameroon.' },
-        { icon: 'globe', title: '8 markets today', text: 'The full app in 6 countries, the marketplace in Morocco and Egypt.' },
-        { icon: 'store', title: 'A native marketplace', text: 'Services, gift cards, events and offers in one module, in place of a web view.' },
-        { icon: 'scissors', title: 'A focused first release', text: 'The modules we left out kept the app light on slow networks.' },
+        { icon: 'globe', title: '15M+ users in 8 markets', text: 'The full app in 6 countries, the marketplace in Morocco and Egypt.' },
+        { icon: 'store', title: '1 app instead of 3', text: 'Line, Orange Money and services under one brand and one sign-in, with the marketplace native.' },
+        { icon: 'chart-line', title: '70+ journeys measured', text: 'Key journeys are tracked end to end, with one tracking logic across all markets.' },
       ],
       reflection: 'A super app is defined as much by what you leave out—cutting non-essential modules kept the app fast on local networks.',
     },
@@ -161,9 +161,9 @@ const en: Project = {
 const fr: Project = {
   ...en,
   year: '2022 à 2023',
-  summary: 'Un socle produit commun déployé sur 8 marchés. J’ai conçu la marketplace et les parcours communs à toute l’app.',
-  card: 'Compte, Orange Money et marketplace dans une seule app, un produit commun pour huit marchés.',
-  tags: ['Super app', 'Marketplace', 'Accessibilité'],
+  summary: 'La super app d’Orange pour plus de 15 millions d’utilisateurs dans 8 marchés : la ligne, le wallet Orange Money et une marketplace dans une seule app. J’ai conçu la marketplace et les parcours communs à toute l’app.',
+  card: 'Ligne, wallet et marketplace dans une seule app, pour plus de 15 millions d’utilisateurs dans 8 marchés.',
+  tags: ['Super app', 'Wallet', 'Marketplace'],
   company: 'Orange Moyen-Orient et Afrique',
   markets: {
     title: 'En ligne en',
@@ -180,7 +180,7 @@ const fr: Project = {
   },
   meta: [
     { label: 'Rôle', value: 'Product designer, marketplace et parcours communs' },
-    { label: 'Équipe', value: 'Lead designer, product designers, directeur artistique, motion designer et graphiste' },
+    { label: 'Échelle', value: 'Plus de 15 millions d’utilisateurs, 8 marchés au Moyen-Orient et en Afrique' },
     { label: 'Client', value: 'Orange Moyen-Orient et Afrique, avec Keyrus' },
   ],
   hero: [{ img: 'maxit/welcome-light', kind: 'phone', alt: 'Accueil Max it avec services, actions rapides et marketplace' }],
@@ -189,7 +189,7 @@ const fr: Project = {
       type: 'text',
       heading: 'Contexte',
       icon: 'split',
-      lead: 'Les clients devaient jongler entre trois applications : My Orange pour la ligne, Orange Money pour les paiements et My Place (en web view) pour les services. Max it réunit ces usages dans une application native unique.',
+      lead: 'Les services télécom et wallet d’Orange étaient répartis sur 3 apps : My Orange pour la ligne, Orange Money pour les paiements, My Place (une web view) pour les services. Les parcours ne se ressemblaient pas, et certains services à forte valeur passaient encore par l’USSD et le SMS. Max it réunit toute l’offre Orange dans une seule app native.',
       story: {
         kind: 'merge',
         imgs: ['maxit/old-my-orange', 'maxit/old-orange-money', 'maxit/old-my-place'],
@@ -203,7 +203,7 @@ const fr: Project = {
       type: 'text',
       heading: 'Contraintes', map: true,
       icon: 'puzzle',
-      lead: 'Trois objectifs dès le départ : faciliter la découverte des services sans noyer l’utilisateur, créer un usage quotidien naturel et garantir la cohérence des parcours.',
+      lead: '3 objectifs business dès le départ : faire découvrir les services sans noyer l’utilisateur, donner une raison d’ouvrir l’app chaque jour, et garder les mêmes parcours dans chaque marché.',
       points: [
         { icon: 'globe', title: '8 marchés', text: 'L’app complète dans 6 pays, la marketplace seule au Maroc et en Égypte. Chaque pays adapte son menu.' },
         { icon: 'gauge', title: 'Des réseaux lents', text: 'Beaucoup de clients naviguent sur des connexions où les écrans lourds deviennent pénibles.' },
@@ -219,7 +219,7 @@ const fr: Project = {
         {
           tags: ['Marketplace', 'Mon périmètre'],
           title: 'Une marketplace native plutôt qu’une web view',
-          paras: ['Ma partie de l’app. La marketplace est passée d’une web view à un module natif : services, cartes cadeaux, événements avec billetterie et offres télécom. Les pays qui vendent des téléphones y branchent leur e-shop dans un des menus.'],
+          paras: ['Ma partie de l’app. La marketplace est passée d’une web view à un module natif : services, cartes cadeaux, événements avec billetterie et offres télécom. Les pays qui vendent des téléphones y branchent leur e-shop dans un des menus. Pour Orange, services, cartes cadeaux et billets se vendent dans l’app que les clients ouvrent déjà pour voir leur solde.'],
           shots: [{ img: 'maxit/marketplace', kind: 'phone', alt: 'Marketplace Max it : services, cartes cadeaux, événements et offres' }],
         },
         {
@@ -238,7 +238,7 @@ const fr: Project = {
           tags: ['Mini-programmes'],
           title: 'Des mini-programmes intégrés pour les services',
           paras: ['Les services des partenaires et d’Orange ont été conçus, ou convertis, en mini-programmes qui tournent nativement dans Max it, sur le modèle que Tencent a popularisé dans WeChat. Ils n’ont pas d’onglet : ils s’ouvrent depuis les actions rapides de l’accueil, de My Line ou d’Orange Money, à côté de la tâche qu’ils servent.'],
-          bullets: ['Ni une web view, ni une autre app : le client le ferme et se retrouve dans Max it.', 'Construits avec les composants Max it, pour que chaque service ressemble à Orange.'],
+          bullets: ['Ni une web view, ni une autre app : le client le ferme et se retrouve dans Max it.', 'Construits avec les composants Max it, pour que chaque service ressemble à Orange.', 'Les partenaires touchent les utilisateurs de Max it sans créer leur propre app.'],
           shots: [{ img: 'maxit/mini-energies', kind: 'phone', alt: 'Orange Energies, un mini-programme dans Max it' }],
         },
         {
@@ -285,12 +285,12 @@ const fr: Project = {
       type: 'result',
       heading: 'Résultat',
       icon: 'flag',
-      lead: 'Un socle commun qui propulse Max it sur 8 marchés.',
+      lead: 'Un socle commun qui sert aujourd’hui plus de 15 millions d’utilisateurs dans 8 marchés.',
       items: [
         { icon: 'rocket', title: 'Premier lancement', text: 'Le produit commun a d’abord été lancé en Côte d’Ivoire et au Cameroun.' },
-        { icon: 'globe', title: '8 marchés aujourd’hui', text: 'L’app complète dans 6 pays, la marketplace au Maroc et en Égypte.' },
-        { icon: 'store', title: 'Une marketplace native', text: 'Services, cartes cadeaux, événements et offres dans un module, à la place d’une web view.' },
-        { icon: 'scissors', title: 'Une première version ciblée', text: 'Les modules laissés de côté ont gardé l’app légère sur les réseaux lents.' },
+        { icon: 'globe', title: 'Plus de 15 millions d’utilisateurs', text: 'L’app complète dans 6 pays, la marketplace au Maroc et en Égypte.' },
+        { icon: 'store', title: '1 app au lieu de 3', text: 'Ligne, Orange Money et services sous une seule marque et une seule connexion, avec la marketplace en natif.' },
+        { icon: 'chart-line', title: '70+ parcours mesurés', text: 'Les parcours clés sont suivis de bout en bout, avec une seule logique de tracking pour tous les marchés.' },
       ],
       reflection: 'Une super-app se définit autant par ce qu’on écarte : retirer certains modules a permis de garder l’app rapide sur les réseaux locaux.',
     },

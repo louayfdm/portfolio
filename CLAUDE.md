@@ -28,9 +28,12 @@ Education: Professional Master’s in Media Engineering (ISAMM, 2020) and Applie
 - Max it (Orange MEA): product designer (not lead), 2022 to 2023, marketplace and shared flows. 8 markets on the core product (full app in 6, marketplace only in Morocco and Egypt). Illustrated buttons were a team idea. He did not create the 166 variables or the Arabic variants.
 - Maroc Telecom: 2024. Project name “Maroc Telecom Website + App” (FR “Site + app Maroc Telecom”). The whole telecom website iam.ma plus MT Shop, the shopping app (the e-commerce part). Logo on the site: Maroc Telecom, not the MT Shop icon. Product designer for bid, scoping and final design; design lead for the rebrand (web and app, 8 color variables; never mention its duration). The rebrand came at the end, just before launch. His second color proposal was chosen by the client.
 
-## Positioning and tone (v8)
-- General and direct. The home never names an industry and never sounds like a job search. No city or company in the hero.
-- Hero line: “I design products that stay simple as they grow.” Never platform wording like “for iOS and Android”.
+## Positioning and tone (v9, business-first, 07/12/2026)
+- Louay is positioned as a product designer for telco, fintech and marketplace products (his manager's request). One version of the site, no “designer / business” modes.
+- Each case study leads with scale and business context, and each decision says what it changed for the business. Design craft stays, lower down.
+- Numbers come only from Keyrus documents Louay shared (Use_Cases_Omniflow.pdf, References-MAXIT-Zain-1.pdf) or facts already on the site: Max it 15M+ users, 8 markets, 70+ journeys tracked end to end; Zain Bahrain 50+ journeys tracked, data owned by Zain. Product scale is never presented as Louay's personal result.
+- Never sounds like a job search. No city or company in the hero.
+- Hero line: “I design telco, fintech and marketplace products that stay simple as they grow.” Never platform wording like “for iOS and Android”.
 - Case-study copy: pro and plain. No logistics (weeks, workshop counts, dates of meetings), no casual storytelling.
 - Never show placeholder names or design-file names (“Color 1”, “no variable”, “Text goes here”, lorem ipsum). Components are rebuilt in code with real values.
 
