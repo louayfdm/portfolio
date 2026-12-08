@@ -1,38 +1,53 @@
 ---
-// The business case as a flow that draws itself: for each business goal, a line runs to the design answer,
-// then on to the metric it should move. Rows draw one after another as they scroll into view.
-// Read left to right on wide screens, top to bottom on narrow ones. No boxes: text, thin lines, the project colour.
+// The business case as "goal → proof": each business goal with its design answer and the metric it should move,
+// next to the real screen that answers it. On wide screens the screen stays in view while the goals scroll past;
+// the goal in the middle of the screen (or the one pointed at) is the active one. On phones each goal shows its
+// screen as a small thumbnail beside it.
+import Proof from './Proof.astro';
 interface Props {
-  goals: { goal: string; design: string; metric: string }[];
+  goals: { goal: string; design: string; metric: string; img?: string }[];
   labels: { goal: string; answer: string; moves: string };
 }
 const { goals, labels } = Astro.props;
 ---
-<div class="gflow" data-flow>
-  <div class="gflow__head" aria-hidden="true"><span>{labels.goal}</span><span></span><span>{labels.answer}</span><span></span><span>{labels.moves}</span></div>
-  <ol class="gflow__rows">
+<div class="gp" data-gp>
+  <ol class="gp__list">
     {goals.map((g, i) => (
-      <li class="gflow__row" style={`--r:${i}`}>
-        <h3 class="gflow__goal"><span class="vh">{labels.goal}: </span>{g.goal}</h3>
-        <span class="gflow__link" aria-hidden="true"><i></i></span>
-        <p class="gflow__design"><span class="vh">{labels.answer}: </span>{g.design}</p>
-        <span class="gflow__link" aria-hidden="true"><i></i></span>
-        <p class="gflow__metric"><span class="vh">{labels.moves}: </span><svg class="gflow__up" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12 L8 7 L10 9 L13 5" /><path d="M10 5 H13 V8" /></svg><span>{g.metric}</span></p>
+      <li class="gp__item" data-i={i} data-on={i === 0 ? '' : undefined}>
+        <div class="gp__text">
+          <h3 class="gp__goal">{g.goal}</h3>
+          <p class="gp__design"><span class="vh">{labels.answer}: </span>{g.design}</p>
+          <p class="gp__target"><span class="gp__label">{labels.moves}</span><span class="gp__metric">{g.metric}</span></p>
+        </div>
+        {g.img && <Proof img={g.img} class="gp__thumb" />}
       </li>
     ))}
   </ol>
+  <div class="gp__stage" aria-hidden="true">
+    {goals.map((g, i) => (
+      <div class="gp__shot" data-i={i} data-on={i === 0 ? '' : undefined}>
+        {g.img ? <Proof img={g.img} /> : <p class="gp__none">{g.metric}</p>}
+      </div>
+    ))}
+  </div>
 </div>
 
 <script>
-  // Each row draws once, when it comes into view. Without this script everything is simply shown.
-  document.querySelectorAll<HTMLElement>('[data-flow], [data-meet]').forEach((root) => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    root.classList.add('is-anim');
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      e.target.classList.add('is-in');
-      io.unobserve(e.target);
-    }), { threshold: 0.45 });
-    root.querySelectorAll('li').forEach((li) => io.observe(li));
+  document.querySelectorAll<HTMLElement>('[data-gp]').forEach((gp) => {
+    const items = [...gp.querySelectorAll<HTMLElement>('.gp__item')];
+    const shots = [...gp.querySelectorAll<HTMLElement>('.gp__shot')];
+    let cur = 0;
+    const show = (i: number) => {
+      if (i === cur) return;
+      cur = i;
+      items.forEach((el, j) => el.toggleAttribute('data-on', j === i));
+      shots.forEach((el, j) => el.toggleAttribute('data-on', j === i));
+    };
+    // The goal crossing the middle of the screen is the active one.
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) show(+(e.target as HTMLElement).dataset.i!); }), { rootMargin: '-45% 0px -45% 0px' });
+    items.forEach((el, i) => {
+      io.observe(el);
+      el.addEventListener('pointerenter', (ev) => { if ((ev as PointerEvent).pointerType === 'mouse') show(i); });
+    });
   });
 </script>

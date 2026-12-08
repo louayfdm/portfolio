@@ -1,0 +1,17 @@
+---
+// A real screen as evidence, in a plain frame: phone screens (…-scr) in a phone outline, web pages in a
+// browser frame, slides and system boards as a rounded image. Top-cropped, no 3D, no decoration.
+import meta from '../../img-meta.json';
+interface Props { img: string; alt?: string; class?: string }
+const { img, alt = '', class: cls } = Astro.props;
+const M = meta as Record<string, number[]>;
+const phone = !!M[`${img}-scr`];
+const src = phone ? `${img}-scr` : img;
+const plain = /\/(slide-|ds-|tokens-|suite-)/.test(img);
+const kind = phone ? 'phone' : plain ? 'plain' : 'web';
+const m = M[src] ?? [720, 1560];
+---
+<div class:list={['pf', `pf--${kind}`, cls]}>
+  {kind === 'web' && <span class="pf__bar" aria-hidden="true"><i></i><i></i><i></i></span>}
+  <img src={`/img/${src}.webp`} width={m[0]} height={m[1]} alt={alt} loading="lazy" decoding="async" />
+</div>

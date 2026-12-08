@@ -1,22 +1,32 @@
 ---
-// Trade-offs as two sides that meet: what the business asked on the left, what users needed on the right.
-// As the row scrolls into view, a line runs from each side to the middle, a point appears in the project colour,
-// and what we chose drops in under it. No boxes: text, thin lines, one accent. (Animated by the script in BizCase.astro.)
-interface Props { items: { title: string; asked: string; needed: string; chose: string }[]; labels: { asked: string; needed: string; chose: string; topic: string } }
+// Trade-offs as decisions with proof: the trade-off, what the business asked and what users needed side by side,
+// then what we chose, large, next to the real screen of that choice.
+import Proof from './Proof.astro';
+interface Props { items: { title: string; asked: string; needed: string; chose: string; img?: string }[]; labels: { asked: string; needed: string; chose: string; topic: string } }
 const { items, labels } = Astro.props;
 ---
-<div class="meet" data-meet>
-  <ul class="meet__rows">
-    {items.map((t) => (
-      <li class="meet__row">
-        <h3 class="meet__topic">{t.title}</h3>
-        <div class="meet__sides">
-          <div class="meet__side"><span class="meet__label">{labels.asked}</span><p>{t.asked}</p></div>
-          <div class="meet__side"><span class="meet__label">{labels.needed}</span><p>{t.needed}</p></div>
+<ul class="tox" data-tox>
+  {items.map((t) => (
+    <li class:list={['tox__row', { 'has-shot': !!t.img }]}>
+      <div class="tox__text">
+        <h3 class="tox__title">{t.title}</h3>
+        <div class="tox__pair">
+          <div><span class="tox__label">{labels.asked}</span><p>{t.asked}</p></div>
+          <div><span class="tox__label">{labels.needed}</span><p>{t.needed}</p></div>
         </div>
-        <div class="meet__beam" aria-hidden="true"><i class="meet__l"></i><i class="meet__r"></i><b class="meet__dot"></b><i class="meet__drop"></i></div>
-        <div class="meet__chose"><span class="meet__label">{labels.chose}</span><p>{t.chose}</p></div>
-      </li>
-    ))}
-  </ul>
-</div>
+        <div class="tox__chose"><span class="tox__label tox__label--on">{labels.chose}</span><p>{t.chose}</p></div>
+      </div>
+      {t.img && <Proof img={t.img} class="tox__shot" />}
+    </li>
+  ))}
+</ul>
+
+<script>
+  // Each decision rises in once, when it comes into view. Without this script everything is simply shown.
+  document.querySelectorAll<HTMLElement>('[data-tox]').forEach((root) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    root.classList.add('is-anim');
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.3 });
+    root.querySelectorAll('.tox__row').forEach((r) => io.observe(r));
+  });
+</script>
