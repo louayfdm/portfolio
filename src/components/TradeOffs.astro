@@ -1,26 +1,43 @@
 ---
-// Trade-offs as an editorial list: one large line per trade-off. The open line shows what the business asked,
-// what users needed, and what we chose (the last one emphasised). Same behaviour as the business case
-// (the script lives in BizCase.astro). Typography only.
+// Trade-offs as a split: pick a trade-off from the large titles; the business slides in from the left on a dark
+// half, users from the right on a light half, and what we chose rises underneath. Typography and two tones only.
 interface Props { items: { title: string; asked: string; needed: string; chose: string }[]; labels: { asked: string; needed: string; chose: string; topic: string }; uid: string }
 const { items, labels, uid } = Astro.props;
 ---
-<ul class="eds eds--trade" data-eds>
+<div class="vs" data-vs>
+  <div class="vs__tabs" role="tablist" aria-label={labels.topic}>
+    {items.map((t, i) => (
+      <button class="vs__tab" type="button" role="tab" id={`${uid}-t${i}`} aria-controls={`${uid}-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.title}</button>
+    ))}
+  </div>
   {items.map((t, i) => (
-    <li class="eds__row" data-open={i === 0 ? '' : undefined}>
-      <h3 class="eds__h">
-        <button class="eds__head" type="button" id={`${uid}-h${i}`} aria-controls={`${uid}-b${i}`} aria-expanded={i === 0 ? 'true' : 'false'}>
-          <span class="eds__title">{t.title}</span>
-          <span class="eds__pm" aria-hidden="true"></span>
-        </button>
-      </h3>
-      <div class="eds__body" id={`${uid}-b${i}`} role="region" aria-labelledby={`${uid}-h${i}`}>
-        <div class="eds__in eds__in--3">
-          <p class="eds__text"><span class="eds__label">{labels.asked}</span>{t.asked}</p>
-          <p class="eds__text"><span class="eds__label">{labels.needed}</span>{t.needed}</p>
-          <p class="eds__text eds__text--chose"><span class="eds__label">{labels.chose}</span>{t.chose}</p>
-        </div>
+    <div class="vs__panel" role="tabpanel" id={`${uid}-p${i}`} aria-labelledby={`${uid}-t${i}`} data-on={i === 0 ? '' : undefined}>
+      <div class="vs__split">
+        <div class="vs__half vs__half--biz"><p class="vs__k">{labels.asked}</p><p class="vs__t">{t.asked}</p></div>
+        <div class="vs__half vs__half--user"><p class="vs__k">{labels.needed}</p><p class="vs__t">{t.needed}</p></div>
       </div>
-    </li>
+      <div class="vs__chose"><p class="vs__k">{labels.chose}</p><p class="vs__c">{t.chose}</p></div>
+    </div>
   ))}
-</ul>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-vs]').forEach((root) => {
+    root.classList.add('is-js');
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[role=tabpanel]')];
+    const pick = (i: number, focus = false) => {
+      tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; });
+      panels.forEach((p, j) => p.toggleAttribute('data-on', i === j));
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => pick(i));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (d) { e.preventDefault(); pick((i + d + tabs.length) % tabs.length, true); }
+      });
+    });
+    new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { root.classList.add('is-in'); io.disconnect(); } }, { threshold: 0.3 }).observe(root);
+  });
+</script>

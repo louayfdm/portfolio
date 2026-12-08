@@ -1,7 +1,7 @@
 ---
-// The business case as an editorial list: one large line per business goal, its metric on the right.
-// The open line shows how the design answers it. One line open at a time; pointing at a line opens it
-// (mouse), a click or tap opens it anywhere. Typography only: no screens, boxes or diagrams.
+// The business case on the operator's own colour: a full field in the project colour, the business goals listed
+// on the left, and on the right, in giant type, the metric the chosen goal should move, with the design answer
+// under it. Picking a goal rewrites the giant line word by word. No screens, no boxes, no diagrams.
 interface Props {
   goals: { goal: string; design: string; metric: string }[];
   labels: { goal: string; answer: string; moves: string };
@@ -9,41 +9,41 @@ interface Props {
 }
 const { goals, labels, uid } = Astro.props;
 ---
-<ul class="eds" data-eds>
-  {goals.map((g, i) => (
-    <li class="eds__row" data-open={i === 0 ? '' : undefined}>
-      <h3 class="eds__h">
-        <button class="eds__head" type="button" id={`${uid}-h${i}`} aria-controls={`${uid}-b${i}`} aria-expanded={i === 0 ? 'true' : 'false'}>
-          <span class="eds__title">{g.goal}</span>
-          <span class="eds__meta"><span class="vh">{labels.moves}: </span><svg class="eds__up" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 L12 4 M6 4 H12 V10" /></svg>{g.metric}</span>
-          <span class="eds__pm" aria-hidden="true"></span>
-        </button>
-      </h3>
-      <div class="eds__body" id={`${uid}-b${i}`} role="region" aria-labelledby={`${uid}-h${i}`}>
-        <div class="eds__in"><p class="eds__text"><span class="eds__label">{labels.answer}</span>{g.design}</p></div>
+<div class="fld" data-fld>
+  <div class="fld__list" role="tablist" aria-label={labels.goal}>
+    {goals.map((g, i) => (
+      <button class="fld__goal" type="button" role="tab" id={`${uid}-t${i}`} aria-controls={`${uid}-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{g.goal}</button>
+    ))}
+  </div>
+  <div class="fld__stage">
+    {goals.map((g, i) => (
+      <div class="fld__panel" role="tabpanel" id={`${uid}-p${i}`} aria-labelledby={`${uid}-t${i}`} data-on={i === 0 ? '' : undefined}>
+        <p class="fld__k">{labels.moves}</p>
+        <p class="fld__metric">{g.metric.split(' ').map((w, j) => <span class="fld__w"><span style={`--j:${j}`}>{w}</span></span>)}</p>
+        <p class="fld__design"><span class="vh">{labels.answer}: </span>{g.design}</p>
       </div>
-    </li>
-  ))}
-</ul>
+    ))}
+  </div>
+</div>
 
 <script>
-  // Shared by the business case and the trade-offs: one open line per list.
-  document.querySelectorAll<HTMLElement>('[data-eds]').forEach((list) => {
-    const rows = [...list.querySelectorAll<HTMLElement>(':scope > .eds__row')];
-    const open = (row: HTMLElement) => rows.forEach((r) => {
-      const on = r === row;
-      r.toggleAttribute('data-open', on);
-      r.querySelector('.eds__head')!.setAttribute('aria-expanded', String(on));
+  document.querySelectorAll<HTMLElement>('[data-fld]').forEach((root) => {
+    root.classList.add('is-js');
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[role=tabpanel]')];
+    const pick = (i: number, focus = false) => {
+      tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; });
+      panels.forEach((p, j) => p.toggleAttribute('data-on', i === j));
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => pick(i));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { e.preventDefault(); pick((i + d + tabs.length) % tabs.length, true); }
+      });
     });
-    const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
-    let t = 0;
-    rows.forEach((row) => {
-      const head = row.querySelector<HTMLElement>('.eds__head')!;
-      head.addEventListener('click', () => open(row));
-      if (mouse) {
-        row.addEventListener('pointerenter', () => { clearTimeout(t); t = window.setTimeout(() => open(row), 140); });
-        row.addEventListener('pointerleave', () => clearTimeout(t));
-      }
-    });
+    // The giant line writes itself the first time the field comes into view.
+    new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { root.classList.add('is-in'); io.disconnect(); } }, { threshold: 0.35 }).observe(root);
   });
 </script>

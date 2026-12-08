@@ -36,10 +36,10 @@
 @media (min-width: 1300px) { :root { --m: 56px; } }
 
 /* --accent: the brand colour itself, for small touches (the Result panel). */
-[data-p='zain'] { --field: #0C555B; --glow: #0E8B94; --accent: #23AEB7; }
-[data-p='omni'] { --field: #151C6B; --glow: #3A48E0; --accent: #715FEF; }
-[data-p='maxit'] { --field: #EFEFEA; --glow: #FF7900; --accent: #FF7900; }
-[data-p='mt'] { --field: #D80F07; --glow: #E0140C; --accent: #E00800; }
+[data-p='zain'] { --field: #0C555B; --glow: #0E8B94; --accent: #23AEB7; --on-accent: #000; }
+[data-p='omni'] { --field: #151C6B; --glow: #3A48E0; --accent: #715FEF; --on-accent: #fff; }
+[data-p='maxit'] { --field: #EFEFEA; --glow: #FF7900; --accent: #FF7900; --on-accent: #000; }
+[data-p='mt'] { --field: #D80F07; --glow: #E0140C; --accent: #E00800; --on-accent: #fff; }
 [data-p='ins'] { --field: #3E1A3C; --glow: #E8604F; --accent: #E8604F; }
 
 *, *::before, *::after { box-sizing: border-box; }
