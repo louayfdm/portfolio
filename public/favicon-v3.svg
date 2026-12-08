@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -34 108 108">
+  <!-- Black mark on light tabs, white mark when the browser reports dark mode. A thin outline in the opposite
+       colour keeps it readable on a dark tab even when the browser does not report dark mode (dark themes). -->
+  <style>
+    g { fill: #000; stroke: #fff; }
+    @media (prefers-color-scheme: dark) { g { fill: #fff; stroke: #000; } }
+  </style>
+  <g stroke-width="3" stroke-linejoin="round" paint-order="stroke">
+    <path d="M12 28H14V0H40V26H28V12H26V40H0V0H12V28Z"/>
+    <path d="M40 40H28V28H40V40Z"/>
+    <path d="M54 40H42V28H54V40Z"/>
+    <path d="M68 40H56V26H42V0H68V40ZM54 14H56V12H54V14Z" fill-rule="evenodd"/>
+    <path d="M96 40H70V12H82V28H84V0H96V40Z"/>
+    <path d="M82 4H80V6H82V10H70V0H82V4Z"/>
+  </g>
+</svg>

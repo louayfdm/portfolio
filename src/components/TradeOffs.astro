@@ -1,20 +1,21 @@
 ---
-// Trade-offs as comparison rows with hairline dividers: the trade-off, what the business asked, what users needed,
-// and what we chose, marked with a thin line in the project colour.
+// Trade-offs as two sides that meet: what the business asked on the left, what users needed on the right.
+// As the row scrolls into view, a line runs from each side to the middle, a point appears in the project colour,
+// and what we chose drops in under it. No boxes: text, thin lines, one accent. (Animated by the script in BizCase.astro.)
 interface Props { items: { title: string; asked: string; needed: string; chose: string }[]; labels: { asked: string; needed: string; chose: string; topic: string } }
 const { items, labels } = Astro.props;
 ---
-<div class="tl">
-  <div class="tl__head" aria-hidden="true">
-    <span>{labels.topic}</span><span>{labels.asked}</span><span>{labels.needed}</span><span>{labels.chose}</span>
-  </div>
-  <ul class="tl__rows">
+<div class="meet" data-meet>
+  <ul class="meet__rows">
     {items.map((t) => (
-      <li class="tl__row">
-        <h3 class="tl__topic">{t.title}</h3>
-        <div class="tl__cell"><span class="tl__label">{labels.asked}</span><p>{t.asked}</p></div>
-        <div class="tl__cell"><span class="tl__label">{labels.needed}</span><p>{t.needed}</p></div>
-        <div class="tl__cell tl__cell--chose"><span class="tl__label">{labels.chose}</span><p>{t.chose}</p></div>
+      <li class="meet__row">
+        <h3 class="meet__topic">{t.title}</h3>
+        <div class="meet__sides">
+          <div class="meet__side"><span class="meet__label">{labels.asked}</span><p>{t.asked}</p></div>
+          <div class="meet__side"><span class="meet__label">{labels.needed}</span><p>{t.needed}</p></div>
+        </div>
+        <div class="meet__beam" aria-hidden="true"><i class="meet__l"></i><i class="meet__r"></i><b class="meet__dot"></b><i class="meet__drop"></i></div>
+        <div class="meet__chose"><span class="meet__label">{labels.chose}</span><p>{t.chose}</p></div>
       </li>
     ))}
   </ul>

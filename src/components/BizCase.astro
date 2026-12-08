@@ -1,23 +1,38 @@
 ---
-// The business case as clean rows: the business goal and how the design answers it on the left,
-// the metric it should move on the right. Hairline dividers; the project colour marks the row under the pointer.
+// The business case as a flow that draws itself: for each business goal, a line runs to the design answer,
+// then on to the metric it should move. Rows draw one after another as they scroll into view.
+// Read left to right on wide screens, top to bottom on narrow ones. No boxes: text, thin lines, the project colour.
 interface Props {
   goals: { goal: string; design: string; metric: string }[];
   labels: { goal: string; answer: string; moves: string };
 }
 const { goals, labels } = Astro.props;
 ---
-<div class="bcase">
-  <div class="bcase__head" aria-hidden="true"><span>{labels.goal}</span><span>{labels.moves}</span></div>
-  <ul class="bcase__rows">
-    {goals.map((g) => (
-      <li class="bcase__row">
-        <div class="bcase__left">
-          <h3>{g.goal}</h3>
-          <p><span class="vh">{labels.answer}: </span>{g.design}</p>
-        </div>
-        <p class="bcase__metric"><span class="bcase__label">{labels.moves}</span>{g.metric}</p>
+<div class="gflow" data-flow>
+  <div class="gflow__head" aria-hidden="true"><span>{labels.goal}</span><span></span><span>{labels.answer}</span><span></span><span>{labels.moves}</span></div>
+  <ol class="gflow__rows">
+    {goals.map((g, i) => (
+      <li class="gflow__row" style={`--r:${i}`}>
+        <h3 class="gflow__goal"><span class="vh">{labels.goal}: </span>{g.goal}</h3>
+        <span class="gflow__link" aria-hidden="true"><i></i></span>
+        <p class="gflow__design"><span class="vh">{labels.answer}: </span>{g.design}</p>
+        <span class="gflow__link" aria-hidden="true"><i></i></span>
+        <p class="gflow__metric"><span class="vh">{labels.moves}: </span><svg class="gflow__up" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12 L8 7 L10 9 L13 5" /><path d="M10 5 H13 V8" /></svg><span>{g.metric}</span></p>
       </li>
     ))}
-  </ul>
+  </ol>
 </div>
+
+<script>
+  // Each row draws once, when it comes into view. Without this script everything is simply shown.
+  document.querySelectorAll<HTMLElement>('[data-flow], [data-meet]').forEach((root) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    root.classList.add('is-anim');
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('is-in');
+      io.unobserve(e.target);
+    }), { threshold: 0.45 });
+    root.querySelectorAll('li').forEach((li) => io.observe(li));
+  });
+</script>
