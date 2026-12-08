@@ -1,87 +1,23 @@
 ---
-// The business case as a branch diagram: the company on the left branches into its business goals (each with the
-// design answer under it), and each goal links to the metric it should move. Lines are drawn from the real
-// positions of the boxes; hovering or focusing a branch lights its path. On narrow screens it becomes a tree list.
-import Icon from './Icon.astro';
+// The business case as clean rows: the business goal and how the design answers it on the left,
+// the metric it should move on the right. Hairline dividers; the project colour marks the row under the pointer.
 interface Props {
   goals: { goal: string; design: string; metric: string }[];
   labels: { goal: string; answer: string; moves: string };
-  root: { name: string; icon: string };
 }
-const { goals, labels, root } = Astro.props;
+const { goals, labels } = Astro.props;
 ---
-<div class="bt" data-bt>
-  <svg class="bt__lines" aria-hidden="true"></svg>
-  <div class="bt__root">
-    <img src={`/img/logos/${root.icon}.svg`} width="56" height="56" alt="" />
-    <strong>{root.name}</strong>
-  </div>
-  <p class="bt__h bt__h--goal">{labels.goal}</p>
-  <p class="bt__h bt__h--moves">{labels.moves}</p>
-  <ul class="bt__rows">
+<div class="bcase">
+  <div class="bcase__head" aria-hidden="true"><span>{labels.goal}</span><span>{labels.moves}</span></div>
+  <ul class="bcase__rows">
     {goals.map((g) => (
-      <li class="bt__row" tabindex="0">
-        <div class="bt__goal">
+      <li class="bcase__row">
+        <div class="bcase__left">
           <h3>{g.goal}</h3>
-          <p><span class="vh">{labels.answer}: </span><Icon name="pen-tool" />{g.design}</p>
+          <p><span class="vh">{labels.answer}: </span>{g.design}</p>
         </div>
-        <div class="bt__metric">
-          <span class="vh">{labels.moves}: </span><Icon name="chart-line" /><span>{g.metric}</span>
-        </div>
+        <p class="bcase__metric"><span class="bcase__label">{labels.moves}</span>{g.metric}</p>
       </li>
     ))}
   </ul>
 </div>
-
-<script>
-  const NS = 'http://www.w3.org/2000/svg';
-  document.querySelectorAll<HTMLElement>('[data-bt]').forEach((bt) => {
-    const svg = bt.querySelector<SVGSVGElement>('.bt__lines')!;
-    const root = bt.querySelector<HTMLElement>('.bt__root')!;
-    const rows = [...bt.querySelectorAll<HTMLElement>('.bt__row')];
-    const wide = matchMedia('(min-width: 1000px)');
-    const draw = () => {
-      svg.replaceChildren();
-      if (!wide.matches) return;
-      const box = bt.getBoundingClientRect();
-      svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
-      const r = root.getBoundingClientRect();
-      const x0 = r.right - box.left, y0 = r.top + r.height / 2 - box.top;
-      rows.forEach((row, i) => {
-        const g = row.querySelector('.bt__goal')!.getBoundingClientRect();
-        const m = row.querySelector('.bt__metric')!.getBoundingClientRect();
-        const gx = g.left - box.left, gy = g.top + g.height / 2 - box.top;
-        const mx = m.left - box.left, gx2 = g.right - box.left;
-        const mid = (x0 + gx) / 2;
-        const path = (d: string, cls: string) => {
-          const p = document.createElementNS(NS, 'path');
-          p.setAttribute('d', d); p.setAttribute('class', cls); p.dataset.row = String(i);
-          svg.append(p);
-        };
-        path(`M${x0} ${y0} C${mid} ${y0} ${mid} ${gy} ${gx} ${gy}`, 'bt__path');
-        path(`M${gx2} ${gy} L${mx} ${gy}`, 'bt__path');
-        const dot = document.createElementNS(NS, 'circle');
-        dot.setAttribute('cx', String(mx)); dot.setAttribute('cy', String(gy)); dot.setAttribute('r', '4');
-        dot.setAttribute('class', 'bt__dot'); dot.dataset.row = String(i); svg.append(dot);
-      });
-      const s = document.createElementNS(NS, 'circle');
-      s.setAttribute('cx', String(x0)); s.setAttribute('cy', String(y0)); s.setAttribute('r', '5'); s.setAttribute('class', 'bt__dot bt__dot--root');
-      svg.append(s);
-    };
-    const focus = (i: number | null) => {
-      bt.classList.toggle('is-focus', i !== null);
-      rows.forEach((row, j) => row.classList.toggle('is-on', i === j));
-      svg.querySelectorAll<SVGElement>('[data-row]').forEach((el) => el.classList.toggle('is-on', i !== null && el.dataset.row === String(i)));
-    };
-    rows.forEach((row, i) => {
-      row.addEventListener('pointerenter', () => focus(i));
-      row.addEventListener('pointerleave', () => focus(null));
-      row.addEventListener('focus', () => focus(i));
-      row.addEventListener('blur', () => focus(null));
-    });
-    new ResizeObserver(() => requestAnimationFrame(draw)).observe(bt);
-    wide.addEventListener('change', draw);
-    // The lines draw in once, the first time the diagram comes into view.
-    new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { bt.classList.add('is-in'); io.disconnect(); } }, { threshold: 0.25 }).observe(bt);
-  });
-</script>

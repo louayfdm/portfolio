@@ -263,7 +263,7 @@ const linkIcon = (k: string) => (k === 'appstore' ? BRAND.apple.path : k === 'go
                 </div>
               )}
 
-              {b.type === 'business' && <BizCase goals={b.goals} labels={{ goal: s.cs.goal, answer: s.cs.answer, moves: s.cs.moves }} root={{ name: p.company, icon: p.icon }} />}
+              {b.type === 'business' && <BizCase goals={b.goals} labels={{ goal: s.cs.goal, answer: s.cs.answer, moves: s.cs.moves }} />}
 
               {b.type === 'tradeoffs' && <TradeOffs items={b.items} labels={{ topic: s.cs.topic, asked: s.cs.asked, needed: s.cs.needed, chose: s.cs.chose }} />}
 

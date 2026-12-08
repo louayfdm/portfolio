@@ -24,10 +24,15 @@ const { steps, outs, cap, label, vertical = false } = Astro.props;
               {[30, 94, 158].map((y) => <path class="pipe__fill" pathLength="1" d={`M0 94 C28 94 28 ${y} 56 ${y}`} />)}
             </svg>
             {vertical && (
-              <svg class="pipe__fanv" viewBox="0 0 300 44" preserveAspectRatio="none">
-                {[50, 150, 250].map((x) => <path class="pipe__base" d={`M150 0 C150 22 ${x} 22 ${x} 44`} />)}
-                {[50, 150, 250].map((x) => <path class="pipe__fill" pathLength="1" d={`M150 0 C150 22 ${x} 22 ${x} 44`} />)}
-              </svg>
+              <span class="pipe__fanbox">
+                <svg class="pipe__fanv" viewBox="0 0 300 44" preserveAspectRatio="none">
+                  {[50, 150, 250].map((x) => <path class="pipe__base" d={`M150 0 C150 22 ${x} 22 ${x} 44`} />)}
+                </svg>
+                {/* The coloured lines are revealed top to bottom (a clip on their own layer), so they always fill from the question down. */}
+                <svg class="pipe__fanv pipe__fanv--fill" viewBox="0 0 300 44" preserveAspectRatio="none">
+                  {[50, 150, 250].map((x) => <path d={`M150 0 C150 22 ${x} 22 ${x} 44`} />)}
+                </svg>
+              </span>
             )}
           </li>
         )}

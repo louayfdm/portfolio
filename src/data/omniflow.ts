@@ -190,27 +190,6 @@ const en: Project = {
       ],
     },
     {
-      type: 'measured',
-      heading: 'Measured',
-      icon: 'chart-line',
-      lead: 'What runs on the platform today.',
-      items: [
-        {
-          value: '2',
-          label: 'operator super apps built on it',
-        },
-        {
-          value: '15M+',
-          label: 'users on Max it, the largest',
-        },
-        {
-          value: '8',
-          label: 'markets on Max it',
-        },
-      ],
-      source: 'Source: Keyrus MEA client references.',
-    },
-    {
       type: 'result',
       heading: 'Result',
       icon: 'flag',
@@ -403,27 +382,6 @@ const fr: Project = {
         { img: 'omni/app-loyalty', kind: 'phone', alt: 'Fidélité : check-in quotidien et défis' },
         { img: 'omni/app-shop', kind: 'phone', alt: 'Boutique : contenus, appareils, pass et événements' },
       ],
-    },
-    {
-      type: 'measured',
-      heading: 'Mesuré',
-      icon: 'chart-line',
-      lead: 'Ce qui tourne sur la plateforme aujourd’hui.',
-      items: [
-        {
-          value: '2',
-          label: 'super apps d’opérateurs construites dessus',
-        },
-        {
-          value: '15M+',
-          label: 'utilisateurs sur Max it, la plus grande',
-        },
-        {
-          value: '8',
-          label: 'marchés sur Max it',
-        },
-      ],
-      source: 'Source : références clients Keyrus MEA.',
     },
     {
       type: 'result',
