@@ -1,32 +1,26 @@
 ---
-// Trade-offs as decisions with proof: the trade-off, what the business asked and what users needed side by side,
-// then what we chose, large, next to the real screen of that choice.
-import Proof from './Proof.astro';
-interface Props { items: { title: string; asked: string; needed: string; chose: string; img?: string }[]; labels: { asked: string; needed: string; chose: string; topic: string } }
-const { items, labels } = Astro.props;
+// Trade-offs as an editorial list: one large line per trade-off. The open line shows what the business asked,
+// what users needed, and what we chose (the last one emphasised). Same behaviour as the business case
+// (the script lives in BizCase.astro). Typography only.
+interface Props { items: { title: string; asked: string; needed: string; chose: string }[]; labels: { asked: string; needed: string; chose: string; topic: string }; uid: string }
+const { items, labels, uid } = Astro.props;
 ---
-<ul class="tox" data-tox>
-  {items.map((t) => (
-    <li class:list={['tox__row', { 'has-shot': !!t.img }]}>
-      <div class="tox__text">
-        <h3 class="tox__title">{t.title}</h3>
-        <div class="tox__pair">
-          <div><span class="tox__label">{labels.asked}</span><p>{t.asked}</p></div>
-          <div><span class="tox__label">{labels.needed}</span><p>{t.needed}</p></div>
+<ul class="eds eds--trade" data-eds>
+  {items.map((t, i) => (
+    <li class="eds__row" data-open={i === 0 ? '' : undefined}>
+      <h3 class="eds__h">
+        <button class="eds__head" type="button" id={`${uid}-h${i}`} aria-controls={`${uid}-b${i}`} aria-expanded={i === 0 ? 'true' : 'false'}>
+          <span class="eds__title">{t.title}</span>
+          <span class="eds__pm" aria-hidden="true"></span>
+        </button>
+      </h3>
+      <div class="eds__body" id={`${uid}-b${i}`} role="region" aria-labelledby={`${uid}-h${i}`}>
+        <div class="eds__in eds__in--3">
+          <p class="eds__text"><span class="eds__label">{labels.asked}</span>{t.asked}</p>
+          <p class="eds__text"><span class="eds__label">{labels.needed}</span>{t.needed}</p>
+          <p class="eds__text eds__text--chose"><span class="eds__label">{labels.chose}</span>{t.chose}</p>
         </div>
-        <div class="tox__chose"><span class="tox__label tox__label--on">{labels.chose}</span><p>{t.chose}</p></div>
       </div>
-      {t.img && <Proof img={t.img} class="tox__shot" />}
     </li>
   ))}
 </ul>
-
-<script>
-  // Each decision rises in once, when it comes into view. Without this script everything is simply shown.
-  document.querySelectorAll<HTMLElement>('[data-tox]').forEach((root) => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    root.classList.add('is-anim');
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.3 });
-    root.querySelectorAll('.tox__row').forEach((r) => io.observe(r));
-  });
-</script>
